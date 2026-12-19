@@ -307,6 +307,7 @@ export class AnimatedHuman {
     if (weaponId === 'unarmed' || !this.rightHandBone) return;
 
     const gun = buildWeaponMesh(weaponId);
+    this.root.updateMatrixWorld(true);
     const boneScale = new THREE.Vector3();
     this.rightHandBone.getWorldScale(boneScale);
     const inv = boneScale.x > 0.001 ? 1 / boneScale.x : 1;
@@ -515,8 +516,8 @@ export class PlayerController {
   public headBobPhase = 0;
 
   constructor(assets: AssetManager, scene: THREE.Scene) {
-    this.luciaAvatar = new AnimatedHuman(assets, 'xbot', 0xff2e93, 0x00f0ff);
-    this.jasonAvatar = new AnimatedHuman(assets, 'soldier', 0x26b5a9, 0xffae42);
+    this.luciaAvatar = new AnimatedHuman(assets, 'michelle', 0xffffff, 0xff2e93);
+    this.jasonAvatar = new AnimatedHuman(assets, 'soldier', 0x3b4d61, 0xd4a373);
     this.jasonAvatar.root.visible = false;
 
     this.activeAvatar = this.luciaAvatar;

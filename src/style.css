@@ -388,11 +388,11 @@ body.touch-ui .mobile-controls-preview {
   transition: opacity 0.04s ease-in;
 }
 
-/* ==================== TOP-LEFT QUICK ACTION BAR ==================== */
+/* ==================== TOP-LEFT QUICK ACTION BAR (COMPACT) ==================== */
 #top-left-hud {
   position: fixed;
-  top: calc(14px + var(--safe-top));
-  left: calc(16px + var(--safe-left));
+  top: calc(8px + var(--safe-top));
+  left: calc(10px + var(--safe-left));
   z-index: 25;
   pointer-events: none;
 }
@@ -401,31 +401,36 @@ body.touch-ui .mobile-controls-preview {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  max-width: min(520px, 56vw);
+  gap: 4px;
+  max-width: min(440px, 56vw);
 }
 
 .hud-chip {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  min-height: 32px;
-  padding: 5px 10px;
-  border-radius: 9px;
+  gap: 4px;
+  min-height: 24px;
+  padding: 2px 7px;
+  border-radius: 6px;
   background: var(--vice-dark);
   border: 1px solid var(--vice-border);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   color: #ffffff;
-  font-size: 11px;
+  font-size: 9.5px;
   font-weight: 800;
-  letter-spacing: 0.7px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  letter-spacing: 0.5px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32);
+}
+
+.hud-chip svg {
+  width: 12px;
+  height: 12px;
 }
 
 .hud-chip.icon-chip {
-  padding: 5px 9px;
+  padding: 2px 6px;
 }
 
 .hud-chip.clickable {
@@ -481,102 +486,103 @@ body.touch-ui .mobile-controls-preview {
 }
 
 .protag-dot {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   flex-shrink: 0;
 }
 
 .protag-dot.lucia {
   background: var(--vice-pink);
-  box-shadow: 0 0 8px var(--vice-pink);
+  box-shadow: 0 0 6px var(--vice-pink);
 }
 
 .protag-dot.jason {
   background: #26d6c7;
-  box-shadow: 0 0 8px #26d6c7;
+  box-shadow: 0 0 6px #26d6c7;
 }
 
 .chip-key {
   display: inline-block;
-  padding: 1px 5px;
-  border-radius: 4px;
+  padding: 1px 4px;
+  border-radius: 3px;
   background: rgba(255, 255, 255, 0.14);
   color: var(--vice-gold);
-  font-size: 9px;
+  font-size: 8px;
   font-weight: 900;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.3px;
 }
 
 .fps-chip {
   color: var(--vice-green);
-  border-color: rgba(94, 245, 152, 0.32);
-  font-size: 10px;
+  border-color: rgba(94, 245, 152, 0.3);
+  font-size: 9px;
 }
 
 body.touch-ui .kbd-hint {
   display: none !important;
 }
 
-/* ==================== TOP-CENTER MISSION & TOASTS ==================== */
+/* ==================== TOP-CENTER MISSION & TOASTS (COMPACT) ==================== */
 #top-center-stack {
   position: fixed;
-  top: calc(14px + var(--safe-top));
+  top: calc(8px + var(--safe-top));
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  width: min(440px, 44vw);
+  gap: 4px;
+  width: min(310px, 40vw);
   z-index: 22;
   pointer-events: none;
 }
 
 .mission-banner {
   width: 100%;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, rgba(14, 12, 28, 0.9), rgba(44, 14, 52, 0.86));
-  border: 1px solid rgba(255, 46, 147, 0.58);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.48);
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgba(14, 12, 28, 0.88), rgba(44, 14, 52, 0.84));
+  border: 1px solid rgba(255, 46, 147, 0.52);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
 }
 
 .mission-banner-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   font-family: var(--font-display);
-  font-size: 20px;
-  letter-spacing: 1.6px;
+  font-size: 14px;
+  letter-spacing: 1.1px;
   color: var(--vice-gold);
 }
 
 .mission-badges {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   flex-shrink: 0;
 }
 
 .mission-distance {
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: 8px;
   font-weight: 800;
-  padding: 2px 7px;
-  border-radius: 5px;
+  padding: 1px 5px;
+  border-radius: 4px;
   background: rgba(0, 240, 255, 0.16);
-  border: 1px solid rgba(0, 240, 255, 0.4);
+  border: 1px solid rgba(0, 240, 255, 0.38);
   color: var(--vice-cyan);
-  letter-spacing: 0.6px;
+  letter-spacing: 0.4px;
 }
 
 .mission-timer {
-  padding: 1px 7px;
-  border-radius: 5px;
+  font-size: 12px;
+  padding: 1px 5px;
+  border-radius: 4px;
   background: rgba(255, 212, 71, 0.14);
   border: 1px solid rgba(255, 212, 71, 0.35);
   color: var(--vice-gold);
@@ -600,35 +606,35 @@ body.touch-ui .kbd-hint {
 }
 
 .mission-objective {
-  font-size: 11.5px;
+  font-size: 9.5px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.92);
-  margin-top: 3px;
-  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.9);
+  margin-top: 2px;
+  line-height: 1.3;
 }
 
 .toast-feed {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   width: 100%;
 }
 
 .toast-item {
   max-width: 100%;
-  padding: 8px 14px;
-  border-radius: 9px;
-  background: rgba(10, 12, 24, 0.9);
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: rgba(10, 12, 24, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-left: 3.5px solid var(--vice-cyan);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  font-size: 11.5px;
+  border-left: 2.5px solid var(--vice-cyan);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 9.5px;
   font-weight: 700;
-  letter-spacing: 0.3px;
+  letter-spacing: 0.25px;
   text-align: center;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.4);
   animation: toastIn 0.24s ease;
 }
 
@@ -657,22 +663,22 @@ body.touch-ui .kbd-hint {
   }
 }
 
-/* ==================== TOP-RIGHT WANTED, CASH & WEAPONS ==================== */
+/* ==================== TOP-RIGHT WANTED, CASH & WEAPONS (COMPACT) ==================== */
 #top-right-hud {
   position: fixed;
-  top: calc(14px + var(--safe-top));
-  right: calc(16px + var(--safe-right));
+  top: calc(8px + var(--safe-top));
+  right: calc(10px + var(--safe-right));
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 6px;
+  gap: 3px;
   z-index: 24;
 }
 
 .wanted-stars {
   display: flex;
-  gap: 4px;
-  font-size: 24px;
+  gap: 2px;
+  font-size: 15px;
   line-height: 1;
 }
 
@@ -707,14 +713,14 @@ body.touch-ui .kbd-hint {
 .evasion-status {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 9px;
-  border-radius: 7px;
-  background: rgba(12, 14, 28, 0.86);
+  gap: 5px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(12, 14, 28, 0.84);
   border: 1px solid rgba(255, 56, 92, 0.55);
-  font-size: 9.5px;
+  font-size: 8px;
   font-weight: 900;
-  letter-spacing: 0.9px;
+  letter-spacing: 0.7px;
   color: #ff7c94;
 }
 
@@ -724,8 +730,8 @@ body.touch-ui .kbd-hint {
 }
 
 .evasion-track {
-  width: 68px;
-  height: 5px;
+  width: 44px;
+  height: 3.5px;
   border-radius: 3px;
   background: rgba(255, 255, 255, 0.14);
   overflow: hidden;
@@ -740,29 +746,29 @@ body.touch-ui .kbd-hint {
 .cash-row {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: 5px;
 }
 
 .cash-display {
   font-family: var(--font-display);
-  font-size: 36px;
-  letter-spacing: 1.5px;
+  font-size: 21px;
+  letter-spacing: 1px;
   color: var(--vice-green);
-  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.85);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
   line-height: 0.95;
   transition: transform 0.15s ease;
 }
 
 .cash-display.pop {
-  transform: scale(1.1);
+  transform: scale(1.08);
 }
 
 .cash-delta {
   font-family: var(--font-display);
-  font-size: 20px;
-  letter-spacing: 1px;
+  font-size: 13px;
+  letter-spacing: 0.8px;
   color: var(--vice-gold);
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
   animation: cashFloat 1.3s ease forwards;
 }
 
@@ -790,32 +796,32 @@ body.touch-ui .kbd-hint {
 }
 
 .weapon-card {
-  width: 248px;
-  padding: 9px 11px;
-  border-radius: 12px;
+  width: 162px;
+  padding: 5px 7px;
+  border-radius: 8px;
   background: var(--vice-dark);
   border: 1px solid var(--vice-border);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.38);
 }
 
 .weapon-header {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin-bottom: 7px;
+  margin-bottom: 3px;
 }
 
 #weapon-name {
   font-family: var(--font-display);
-  font-size: 20px;
-  letter-spacing: 1.2px;
+  font-size: 13.5px;
+  letter-spacing: 0.9px;
   color: #ffffff;
 }
 
 #weapon-ammo {
-  font-size: 13px;
+  font-size: 10px;
   font-weight: 800;
   color: var(--vice-cyan);
 }
@@ -823,7 +829,7 @@ body.touch-ui .kbd-hint {
 .weapon-slots {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
+  gap: 2.5px;
 }
 
 .wslot {
@@ -831,10 +837,10 @@ body.touch-ui .kbd-hint {
   cursor: pointer;
   border: 1px solid rgba(255, 255, 255, 0.08);
   text-align: center;
-  font-size: 10px;
+  font-size: 8px;
   font-weight: 800;
-  padding: 5px 2px;
-  border-radius: 6px;
+  padding: 3px 1px;
+  border-radius: 4px;
   background: rgba(255, 255, 255, 0.06);
   color: rgba(255, 255, 255, 0.65);
   transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
@@ -865,21 +871,21 @@ body.touch-ui .kbd-hint {
   color: #ffffff;
 }
 
-/* ==================== CROSSHAIR & 4-SPOKE HITMARKER ==================== */
+/* ==================== CROSSHAIR & 4-SPOKE HITMARKER (COMPACT) ==================== */
 .crosshair {
   position: fixed;
   top: 50%;
   left: 50%;
-  width: 30px;
-  height: 30px;
+  width: 20px;
+  height: 20px;
   transform: translate(-50%, -50%);
   pointer-events: none;
   transition: width 0.12s ease, height 0.12s ease;
 }
 
 .crosshair.aiming {
-  width: 20px;
-  height: 20px;
+  width: 14px;
+  height: 14px;
 }
 
 .crosshair.aiming .ch-dot {
@@ -910,32 +916,32 @@ body.touch-ui .kbd-hint {
 }
 
 .ch-top {
-  width: 2px;
-  height: 7px;
+  width: 1.5px;
+  height: 5px;
   left: 50%;
   top: 0;
   transform: translateX(-50%);
 }
 
 .ch-bottom {
-  width: 2px;
-  height: 7px;
+  width: 1.5px;
+  height: 5px;
   left: 50%;
   bottom: 0;
   transform: translateX(-50%);
 }
 
 .ch-left {
-  height: 2px;
-  width: 7px;
+  height: 1.5px;
+  width: 5px;
   top: 50%;
   left: 0;
   transform: translateY(-50%);
 }
 
 .ch-right {
-  height: 2px;
-  width: 7px;
+  height: 1.5px;
+  width: 5px;
   top: 50%;
   right: 0;
   transform: translateY(-50%);
@@ -945,19 +951,19 @@ body.touch-ui .kbd-hint {
   position: fixed;
   top: 50%;
   left: 50%;
-  width: 26px;
-  height: 26px;
+  width: 20px;
+  height: 20px;
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
 
 .hm-tick {
   position: absolute;
-  width: 8px;
-  height: 2.5px;
+  width: 6px;
+  height: 2px;
   border-radius: 2px;
   background: #ff2e55;
-  box-shadow: 0 0 8px rgba(255, 46, 85, 0.9);
+  box-shadow: 0 0 6px rgba(255, 46, 85, 0.9);
 }
 
 .hm-tl {
@@ -984,30 +990,30 @@ body.touch-ui .kbd-hint {
   transform: rotate(45deg);
 }
 
-/* ==================== TAPPABLE INTERACTION / HIJACK PROMPT ==================== */
+/* ==================== TAPPABLE INTERACTION / HIJACK PROMPT (COMPACT) ==================== */
 .interaction-prompt {
   position: fixed;
-  bottom: calc(92px + var(--safe-bottom));
+  bottom: calc(48px + var(--safe-bottom));
   left: 50%;
   transform: translateX(-50%);
   pointer-events: auto;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 18px;
-  border-radius: 12px;
-  background: rgba(10, 11, 22, 0.9);
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  background: rgba(10, 11, 22, 0.88);
   border: 1.5px solid var(--vice-cyan);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 8px 30px rgba(0, 240, 255, 0.3);
-  font-size: 12.5px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 6px 20px rgba(0, 240, 255, 0.25);
+  font-size: 10px;
   font-weight: 800;
-  letter-spacing: 0.8px;
+  letter-spacing: 0.6px;
   color: #ffffff;
   z-index: 26;
-  max-width: min(440px, 84vw);
+  max-width: min(360px, 80vw);
   transition: transform 0.12s ease, box-shadow 0.15s ease;
 }
 
@@ -1021,50 +1027,50 @@ body.touch-ui .kbd-hint {
 
 .interaction-prompt.hijack {
   border-color: var(--vice-pink);
-  box-shadow: 0 8px 30px rgba(255, 46, 147, 0.38);
+  box-shadow: 0 6px 20px rgba(255, 46, 147, 0.34);
 }
 
 .prompt-key {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 28px;
-  height: 26px;
-  padding: 0 7px;
-  border-radius: 7px;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 5px;
   background: linear-gradient(135deg, var(--vice-pink), var(--vice-sunset));
   color: #ffffff;
-  font-size: 12px;
+  font-size: 9.5px;
   font-weight: 900;
   flex-shrink: 0;
 }
 
-/* ==================== RADAR MINIMAP & VITALS ==================== */
+/* ==================== RADAR MINIMAP & VITALS (COMPACT) ==================== */
 #bottom-left-hud {
   position: fixed;
-  bottom: calc(44px + var(--safe-bottom));
-  left: calc(18px + var(--safe-left));
-  width: 214px;
+  bottom: calc(26px + var(--safe-bottom));
+  left: calc(10px + var(--safe-left));
+  width: 136px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 3px;
   z-index: 24;
 }
 
 .oxygen-bar-wrap {
-  padding: 6px 8px;
-  border-radius: 9px;
+  padding: 3px 6px;
+  border-radius: 6px;
   background: rgba(6, 18, 36, 0.88);
   border: 1px solid rgba(0, 220, 255, 0.6);
-  box-shadow: 0 4px 16px rgba(0, 180, 255, 0.3);
+  box-shadow: 0 3px 12px rgba(0, 180, 255, 0.28);
 }
 
 .oxygen-label {
-  font-size: 9.5px;
+  font-size: 8px;
   font-weight: 900;
-  letter-spacing: 0.9px;
+  letter-spacing: 0.7px;
   color: #5ee7ff;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 .oxygen-track .vital-fill {
@@ -1073,15 +1079,15 @@ body.touch-ui .kbd-hint {
 
 .minimap-frame {
   position: relative;
-  width: 214px;
-  height: 214px;
-  border-radius: 16px;
+  width: 136px;
+  height: 136px;
+  border-radius: 10px;
   overflow: hidden;
-  border: 2px solid rgba(255, 255, 255, 0.24);
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
   background: #082d4a;
   box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.62),
-    inset 0 0 0 1px rgba(0, 240, 255, 0.18);
+    0 8px 22px rgba(0, 0, 0, 0.58),
+    inset 0 0 0 1px rgba(0, 240, 255, 0.16);
   pointer-events: auto;
   cursor: pointer;
   transition: border-color 0.16s ease, transform 0.12s ease;
@@ -1105,10 +1111,10 @@ body.touch-ui .kbd-hint {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 18px;
-  height: 18px;
-  margin-left: -9px;
-  margin-top: -9px;
+  width: 13px;
+  height: 13px;
+  margin-left: -6.5px;
+  margin-top: -6.5px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1116,60 +1122,60 @@ body.touch-ui .kbd-hint {
   background: rgba(10, 12, 24, 0.88);
   border: 1px solid rgba(255, 212, 71, 0.7);
   color: var(--vice-gold);
-  font-size: 9px;
+  font-size: 7.5px;
   font-weight: 900;
   pointer-events: none;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.7);
 }
 
 .radar-zoom-label {
   position: absolute;
-  top: 6px;
-  left: 7px;
-  padding: 2px 6px;
-  border-radius: 5px;
+  top: 4px;
+  left: 5px;
+  padding: 1px 4px;
+  border-radius: 4px;
   background: rgba(6, 10, 20, 0.78);
   border: 1px solid rgba(255, 255, 255, 0.16);
   color: rgba(255, 255, 255, 0.85);
-  font-size: 9px;
+  font-size: 7.5px;
   font-weight: 800;
-  letter-spacing: 0.6px;
+  letter-spacing: 0.4px;
   pointer-events: none;
 }
 
 .district-label {
   position: absolute;
-  bottom: 6px;
-  left: 7px;
-  max-width: calc(100% - 14px);
+  bottom: 4px;
+  left: 5px;
+  max-width: calc(100% - 10px);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  padding: 2px 7px;
-  border-radius: 5px;
+  padding: 1px 5px;
+  border-radius: 4px;
   background: rgba(6, 10, 20, 0.8);
   color: var(--vice-cyan);
-  font-size: 9.5px;
+  font-size: 7.5px;
   font-weight: 800;
-  letter-spacing: 0.7px;
+  letter-spacing: 0.5px;
   pointer-events: none;
 }
 
 .vitals-bars {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 
 .vital-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 5px;
+  gap: 3px;
 }
 
 .vital-track {
-  height: 8px;
-  border-radius: 4px;
+  height: 5px;
+  border-radius: 3px;
   background: rgba(0, 0, 0, 0.7);
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -1192,15 +1198,15 @@ body.touch-ui .kbd-hint {
   background: linear-gradient(90deg, #ff9f1c, #ffd447);
 }
 
-/* ==================== VEHICLE SPEEDOMETER & RADIO ==================== */
+/* ==================== VEHICLE SPEEDOMETER & RADIO (COMPACT) ==================== */
 .vehicle-hud {
   position: fixed;
-  bottom: calc(44px + var(--safe-bottom));
-  right: calc(18px + var(--safe-right));
+  bottom: calc(26px + var(--safe-bottom));
+  right: calc(10px + var(--safe-right));
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 7px;
+  gap: 4px;
   z-index: 24;
 }
 
@@ -1209,18 +1215,18 @@ body.touch-ui .kbd-hint {
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 12px;
-  border-radius: 9px;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 6px;
   background: var(--vice-dark);
   border: 1px solid rgba(255, 46, 147, 0.48);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  font-size: 10.5px;
+  font-size: 8.5px;
   font-weight: 800;
-  letter-spacing: 0.8px;
+  letter-spacing: 0.6px;
   color: #ffd9ec;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.36);
   transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
 }
 
@@ -1236,14 +1242,14 @@ body.touch-ui .kbd-hint {
 .radio-eq {
   display: inline-flex;
   align-items: flex-end;
-  gap: 2px;
-  height: 11px;
+  gap: 1.5px;
+  height: 8px;
 }
 
 .radio-eq i {
   display: block;
-  width: 2.5px;
-  height: 6px;
+  width: 2px;
+  height: 5px;
   border-radius: 2px;
   background: var(--vice-pink);
   animation: eqBounce 0.7s infinite ease-in-out alternate;
@@ -1261,28 +1267,28 @@ body.touch-ui .kbd-hint {
 
 .radio-eq.off i {
   animation: none;
-  height: 3px;
+  height: 2.5px;
   opacity: 0.4;
 }
 
 @keyframes eqBounce {
   from {
-    height: 3px;
+    height: 2.5px;
   }
   to {
-    height: 11px;
+    height: 8px;
   }
 }
 
 .speedo-card {
-  width: 248px;
-  padding: 12px 14px;
-  border-radius: 14px;
+  width: 156px;
+  padding: 6px 9px;
+  border-radius: 9px;
   background: var(--vice-dark);
   border: 1px solid var(--vice-border);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
 }
 
 .speedo-main {
@@ -1293,10 +1299,10 @@ body.touch-ui .kbd-hint {
 
 .speed-value {
   font-family: var(--font-display);
-  font-size: 54px;
+  font-size: 30px;
   line-height: 0.88;
   color: #ffffff;
-  letter-spacing: 2px;
+  letter-spacing: 1.2px;
 }
 
 .speed-meta {
@@ -1306,30 +1312,30 @@ body.touch-ui .kbd-hint {
 }
 
 .speed-unit {
-  font-size: 10.5px;
+  font-size: 8px;
   font-weight: 800;
   color: rgba(255, 255, 255, 0.6);
-  letter-spacing: 1.5px;
+  letter-spacing: 1px;
 }
 
 .gear-value {
-  margin-top: 2px;
-  padding: 2px 9px;
-  border-radius: 6px;
+  margin-top: 1px;
+  padding: 1px 5px;
+  border-radius: 4px;
   background: rgba(0, 240, 255, 0.16);
   border: 1px solid rgba(0, 240, 255, 0.42);
   color: var(--vice-cyan);
   font-family: var(--font-display);
-  font-size: 20px;
-  line-height: 1.1;
+  font-size: 13px;
+  line-height: 1.05;
 }
 
 .rpm-bar-track {
-  height: 7px;
-  border-radius: 4px;
+  height: 4px;
+  border-radius: 3px;
   background: rgba(255, 255, 255, 0.1);
   overflow: hidden;
-  margin: 8px 0 9px;
+  margin: 4px 0 5px;
 }
 
 .rpm-bar-fill {
@@ -1343,10 +1349,10 @@ body.touch-ui .kbd-hint {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
-  font-size: 10px;
+  gap: 6px;
+  font-size: 8px;
   font-weight: 800;
-  letter-spacing: 0.6px;
+  letter-spacing: 0.4px;
   color: rgba(255, 255, 255, 0.86);
 }
 
@@ -1357,14 +1363,14 @@ body.touch-ui .kbd-hint {
 }
 
 .nitro-row {
-  margin-top: 6px;
+  margin-top: 3px;
   color: var(--vice-cyan);
 }
 
 .veh-hp-track,
 .nitro-track {
-  width: 92px;
-  height: 6px;
+  width: 56px;
+  height: 4px;
   border-radius: 3px;
   background: rgba(255, 255, 255, 0.12);
   overflow: hidden;
@@ -1381,62 +1387,63 @@ body.touch-ui .kbd-hint {
   background: linear-gradient(90deg, var(--vice-cyan), var(--vice-pink));
 }
 
-/* ==================== DESKTOP CONTROLS BAR ==================== */
+/* ==================== DESKTOP CONTROLS BAR (COMPACT) ==================== */
 .controls-bar {
   position: fixed;
-  bottom: calc(8px + var(--safe-bottom));
+  bottom: calc(4px + var(--safe-bottom));
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
   flex-wrap: nowrap;
   justify-content: center;
-  gap: 6px 11px;
-  padding: 5px 12px;
-  border-radius: 9px;
-  background: rgba(8, 10, 20, 0.76);
+  gap: 4px 7px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(8, 10, 20, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(8px);
-  font-size: 10.5px;
-  color: rgba(255, 255, 255, 0.8);
+  font-size: 8.5px;
+  color: rgba(255, 255, 255, 0.78);
   white-space: nowrap;
+  opacity: 0.82;
   z-index: 20;
 }
 
 .controls-bar b {
   color: var(--vice-gold);
-  margin-right: 3px;
+  margin-right: 2px;
 }
 
 .controls-mini-toggle {
   pointer-events: auto;
   cursor: pointer;
-  margin-left: 4px;
-  width: 20px;
-  height: 20px;
-  border-radius: 5px;
+  margin-left: 2px;
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
   border: 1px solid rgba(255, 255, 255, 0.15);
   background: rgba(255, 255, 255, 0.08);
   color: rgba(255, 255, 255, 0.85);
-  font-size: 14px;
+  font-size: 11px;
   line-height: 1;
 }
 
 .controls-expand-btn {
   position: fixed;
-  bottom: calc(10px + var(--safe-bottom));
+  bottom: calc(6px + var(--safe-bottom));
   left: 50%;
   transform: translateX(-50%);
   pointer-events: auto;
   cursor: pointer;
-  padding: 4px 10px;
-  border-radius: 7px;
-  background: rgba(8, 10, 20, 0.78);
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(8, 10, 20, 0.76);
   border: 1px solid rgba(255, 255, 255, 0.16);
   color: var(--vice-gold);
-  font-size: 10px;
+  font-size: 8.5px;
   font-weight: 800;
-  letter-spacing: 0.8px;
+  letter-spacing: 0.6px;
   z-index: 20;
 }
 
@@ -1462,13 +1469,13 @@ body.touch-ui #controls-expand-btn {
   z-index: 1;
 }
 
-/* Left Thumb: Virtual Analog Joystick */
+/* Left Thumb: Virtual Analog Joystick (Compact) */
 .joystick-zone {
   position: fixed;
-  left: calc(12px + var(--safe-left));
-  bottom: calc(14px + var(--safe-bottom));
-  width: 176px;
-  height: 176px;
+  left: calc(10px + var(--safe-left));
+  bottom: calc(10px + var(--safe-bottom));
+  width: 132px;
+  height: 132px;
   pointer-events: auto;
   touch-action: none;
   z-index: 5;
@@ -1478,32 +1485,32 @@ body.touch-ui #controls-expand-btn {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 118px;
-  height: 118px;
-  margin-left: -59px;
-  margin-top: -59px;
+  width: 90px;
+  height: 90px;
+  margin-left: -45px;
+  margin-top: -45px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 35%, rgba(10, 12, 24, 0.48) 100%);
-  border: 2px solid rgba(255, 255, 255, 0.24);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.04) 35%, rgba(10, 12, 24, 0.44) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
   box-shadow:
-    0 8px 24px rgba(0, 0, 0, 0.35),
-    inset 0 0 18px rgba(0, 240, 255, 0.1);
+    0 6px 18px rgba(0, 0, 0, 0.32),
+    inset 0 0 14px rgba(0, 240, 255, 0.1);
   transition: border-color 0.14s ease, box-shadow 0.14s ease;
 }
 
 .joystick-base.active {
   border-color: rgba(0, 240, 255, 0.65);
-  box-shadow: 0 0 22px rgba(0, 240, 255, 0.25);
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.25);
 }
 
 .joystick-base.sprint-zone {
   border-color: var(--vice-pink);
-  box-shadow: 0 0 26px rgba(255, 46, 147, 0.5);
+  box-shadow: 0 0 20px rgba(255, 46, 147, 0.5);
 }
 
 .joystick-sprint-ring {
   position: absolute;
-  inset: 6px;
+  inset: 5px;
   border-radius: 50%;
   border: 1px dashed rgba(255, 255, 255, 0.18);
   pointer-events: none;
@@ -1513,44 +1520,49 @@ body.touch-ui #controls-expand-btn {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 50px;
-  height: 50px;
-  margin-left: -25px;
-  margin-top: -25px;
+  width: 36px;
+  height: 36px;
+  margin-left: -18px;
+  margin-top: -18px;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.85), rgba(0, 240, 255, 0.45));
-  border: 2px solid rgba(255, 255, 255, 0.72);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42);
   pointer-events: none;
   will-change: transform;
 }
 
-/* Left Thumb: Slide-Capable Driving Steer Pad */
+/* Left Thumb: Slide-Capable Driving Steer Pad (Compact) */
 .touch-steer-pad {
   position: fixed;
-  left: calc(14px + var(--safe-left));
-  bottom: calc(20px + var(--safe-bottom));
+  left: calc(10px + var(--safe-left));
+  bottom: calc(14px + var(--safe-bottom));
   display: flex;
-  gap: 12px;
+  gap: 8px;
   pointer-events: auto;
   touch-action: none;
   z-index: 6;
 }
 
 .touch-steer-btn {
-  width: 72px;
-  height: 72px;
-  border-radius: 18px;
+  width: 54px;
+  height: 54px;
+  border-radius: 13px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(12, 14, 28, 0.68);
-  border: 2px solid rgba(255, 255, 255, 0.26);
+  background: rgba(12, 14, 28, 0.64);
+  border: 1.5px solid rgba(255, 255, 255, 0.26);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   color: #ffffff;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.38);
   transition: transform 0.08s ease, background 0.1s ease, border-color 0.1s ease;
+}
+
+.touch-steer-btn svg {
+  width: 22px;
+  height: 22px;
 }
 
 .touch-steer-btn.pressed {
@@ -1558,16 +1570,16 @@ body.touch-ui #controls-expand-btn {
   background: rgba(0, 240, 255, 0.28);
   border-color: var(--vice-cyan);
   color: var(--vice-cyan);
-  box-shadow: 0 0 22px rgba(0, 240, 255, 0.45);
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.45);
 }
 
-/* Right Thumb: On-Foot Action Arc */
+/* Right Thumb: On-Foot Action Arc (Compact) */
 .touch-right-cluster {
   position: fixed;
-  right: calc(16px + var(--safe-right));
-  bottom: calc(18px + var(--safe-bottom));
-  width: 190px;
-  height: 196px;
+  right: calc(12px + var(--safe-right));
+  bottom: calc(12px + var(--safe-bottom));
+  width: 148px;
+  height: 152px;
   pointer-events: none;
   z-index: 6;
 }
@@ -1580,18 +1592,23 @@ body.touch-ui #controls-expand-btn {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 1px;
   border-radius: 50%;
-  background: rgba(12, 14, 28, 0.66);
-  border: 2px solid rgba(255, 255, 255, 0.26);
+  background: rgba(12, 14, 28, 0.62);
+  border: 1.5px solid rgba(255, 255, 255, 0.26);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   color: #ffffff;
-  font-size: 9px;
+  font-size: 7.5px;
   font-weight: 900;
-  letter-spacing: 0.8px;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.44);
+  letter-spacing: 0.6px;
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.4);
   transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;
+}
+
+.touch-btn svg {
+  width: 16px;
+  height: 16px;
 }
 
 .touch-btn.pressed {
@@ -1600,31 +1617,36 @@ body.touch-ui #controls-expand-btn {
 
 .touch-btn-fire {
   position: absolute;
-  right: 4px;
-  bottom: 4px;
-  width: 78px;
-  height: 78px;
-  background: radial-gradient(circle at 35% 30%, rgba(255, 46, 147, 0.45), rgba(18, 10, 28, 0.82));
+  right: 2px;
+  bottom: 2px;
+  width: 58px;
+  height: 58px;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 46, 147, 0.45), rgba(18, 10, 28, 0.8));
   border-color: rgba(255, 46, 147, 0.78);
-  box-shadow: 0 8px 26px rgba(255, 46, 147, 0.35);
+  box-shadow: 0 6px 18px rgba(255, 46, 147, 0.32);
+}
+
+.touch-btn-fire svg {
+  width: 21px;
+  height: 21px;
 }
 
 .touch-btn-fire.armed {
-  background: radial-gradient(circle at 35% 30%, rgba(255, 72, 56, 0.52), rgba(20, 10, 20, 0.86));
+  background: radial-gradient(circle at 35% 30%, rgba(255, 72, 56, 0.52), rgba(20, 10, 20, 0.84));
   border-color: #ff574d;
 }
 
 .touch-btn-fire.pressed {
   background: rgba(255, 46, 147, 0.72);
-  box-shadow: 0 0 28px rgba(255, 46, 147, 0.75);
+  box-shadow: 0 0 22px rgba(255, 46, 147, 0.72);
 }
 
 .touch-btn-jump {
   position: absolute;
-  right: 92px;
-  bottom: 10px;
-  width: 56px;
-  height: 56px;
+  right: 68px;
+  bottom: 6px;
+  width: 44px;
+  height: 44px;
 }
 
 .touch-btn-jump.pressed {
@@ -1634,10 +1656,10 @@ body.touch-ui #controls-expand-btn {
 
 .touch-btn-sprint {
   position: absolute;
-  right: 84px;
-  bottom: 78px;
-  width: 54px;
-  height: 54px;
+  right: 62px;
+  bottom: 56px;
+  width: 42px;
+  height: 42px;
 }
 
 .touch-btn-sprint.pressed {
@@ -1648,35 +1670,35 @@ body.touch-ui #controls-expand-btn {
 
 .touch-btn-aim {
   position: absolute;
-  right: 12px;
-  bottom: 94px;
-  width: 58px;
-  height: 58px;
+  right: 8px;
+  bottom: 68px;
+  width: 44px;
+  height: 44px;
 }
 
 .touch-btn-aim.active {
   border-color: var(--vice-cyan);
   background: rgba(0, 240, 255, 0.32);
   color: var(--vice-cyan);
-  box-shadow: 0 0 20px rgba(0, 240, 255, 0.45);
+  box-shadow: 0 0 16px rgba(0, 240, 255, 0.45);
 }
 
 .touch-btn-interact {
   position: absolute;
-  right: 122px;
-  bottom: 136px;
-  width: 64px;
-  height: 64px;
+  right: 92px;
+  bottom: 98px;
+  width: 50px;
+  height: 50px;
   border-color: var(--vice-cyan);
   background: rgba(0, 240, 255, 0.24);
-  box-shadow: 0 0 22px rgba(0, 240, 255, 0.45);
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.42);
   animation: pulseInteract 1.3s infinite;
 }
 
 .touch-btn-interact.hijack {
   border-color: var(--vice-pink);
   background: rgba(255, 46, 147, 0.32);
-  box-shadow: 0 0 22px rgba(255, 46, 147, 0.55);
+  box-shadow: 0 0 18px rgba(255, 46, 147, 0.5);
 }
 
 @keyframes pulseInteract {
@@ -1689,39 +1711,39 @@ body.touch-ui #controls-expand-btn {
   }
 }
 
-/* Right Thumb: Driving Pedals & Gadgets */
+/* Right Thumb: Driving Pedals & Gadgets (Compact) */
 .touch-driving-cluster {
   position: fixed;
-  right: calc(14px + var(--safe-right));
-  bottom: calc(16px + var(--safe-bottom));
+  right: calc(10px + var(--safe-right));
+  bottom: calc(12px + var(--safe-bottom));
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 8px;
+  gap: 5px;
   pointer-events: none;
   z-index: 6;
 }
 
 .touch-driving-utility-row {
   display: flex;
-  gap: 6px;
+  gap: 4px;
 }
 
 .touch-mini-btn {
   pointer-events: auto;
   touch-action: none;
   cursor: pointer;
-  min-width: 50px;
-  height: 36px;
-  padding: 0 10px;
-  border-radius: 10px;
-  background: rgba(12, 14, 28, 0.72);
+  min-width: 40px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 7px;
+  background: rgba(12, 14, 28, 0.68);
   border: 1.5px solid rgba(255, 255, 255, 0.24);
   backdrop-filter: blur(8px);
   color: #ffffff;
-  font-size: 9.5px;
+  font-size: 8px;
   font-weight: 900;
-  letter-spacing: 0.7px;
+  letter-spacing: 0.5px;
   transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;
 }
 
@@ -1745,27 +1767,27 @@ body.touch-ui #controls-expand-btn {
 
 .touch-driving-aux-row {
   display: flex;
-  gap: 10px;
+  gap: 7px;
   align-items: center;
 }
 
 .touch-btn-drift {
-  width: 54px;
-  height: 54px;
+  width: 42px;
+  height: 42px;
   border-color: rgba(255, 212, 71, 0.6);
   color: var(--vice-gold);
 }
 
 .touch-btn-drift.pressed {
   background: rgba(255, 212, 71, 0.35);
-  box-shadow: 0 0 20px rgba(255, 212, 71, 0.5);
+  box-shadow: 0 0 16px rgba(255, 212, 71, 0.5);
 }
 
 .touch-btn-nitro {
   position: relative;
   overflow: hidden;
-  width: 58px;
-  height: 58px;
+  width: 46px;
+  height: 46px;
   border-color: rgba(0, 240, 255, 0.7);
 }
 
@@ -1782,20 +1804,20 @@ body.touch-ui #controls-expand-btn {
 .touch-nitro-text {
   position: relative;
   z-index: 2;
-  font-size: 11px;
+  font-size: 9px;
   font-weight: 900;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
 }
 
 .touch-btn-nitro.pressed {
   border-color: #ffffff;
-  box-shadow: 0 0 24px rgba(0, 240, 255, 0.75);
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.75);
 }
 
 .touch-pedals-row {
   display: flex;
   align-items: flex-end;
-  gap: 10px;
+  gap: 7px;
 }
 
 .touch-pedal {
@@ -1806,24 +1828,24 @@ body.touch-ui #controls-expand-btn {
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 6px 8px;
-  border-radius: 14px;
-  background: linear-gradient(180deg, rgba(20, 22, 38, 0.78), rgba(10, 12, 24, 0.9));
-  border: 2px solid rgba(255, 255, 255, 0.26);
+  padding: 7px 4px 5px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(20, 22, 38, 0.74), rgba(10, 12, 24, 0.86));
+  border: 1.5px solid rgba(255, 255, 255, 0.26);
   backdrop-filter: blur(8px);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+  box-shadow: 0 7px 18px rgba(0, 0, 0, 0.44);
   transition: transform 0.08s ease, border-color 0.1s ease, background 0.1s ease;
 }
 
 .touch-pedal-brake {
-  width: 58px;
-  height: 76px;
+  width: 44px;
+  height: 58px;
   border-color: rgba(255, 72, 92, 0.62);
 }
 
 .touch-pedal-gas {
-  width: 66px;
-  height: 98px;
+  width: 50px;
+  height: 74px;
   border-color: rgba(94, 245, 152, 0.68);
 }
 
@@ -1831,64 +1853,64 @@ body.touch-ui #controls-expand-btn {
   transform: scale(0.94);
   background: rgba(255, 51, 85, 0.36);
   border-color: #ff4769;
-  box-shadow: 0 0 22px rgba(255, 51, 85, 0.55);
+  box-shadow: 0 0 18px rgba(255, 51, 85, 0.55);
 }
 
 .touch-pedal-gas.pressed {
   transform: scale(0.94);
   background: rgba(94, 245, 152, 0.32);
   border-color: var(--vice-green);
-  box-shadow: 0 0 22px rgba(94, 245, 152, 0.55);
+  box-shadow: 0 0 18px rgba(94, 245, 152, 0.55);
 }
 
 .pedal-ribs {
-  width: 64%;
-  height: 36%;
+  width: 62%;
+  height: 34%;
   background: repeating-linear-gradient(
     to bottom,
     rgba(255, 255, 255, 0.26) 0px,
-    rgba(255, 255, 255, 0.26) 3px,
-    transparent 3px,
-    transparent 7px
+    rgba(255, 255, 255, 0.26) 2.5px,
+    transparent 2.5px,
+    transparent 6px
   );
-  border-radius: 3px;
+  border-radius: 2px;
 }
 
 .pedal-label {
   font-family: var(--font-display);
-  font-size: 17px;
-  letter-spacing: 1.4px;
+  font-size: 13px;
+  letter-spacing: 1px;
   color: #ffffff;
 }
 
-/* ==================== TOUCH UI ADAPTIVE HUD DOCKING ==================== */
+/* ==================== TOUCH UI ADAPTIVE HUD DOCKING (COMPACT) ==================== */
 /* Moves Radar + Vitals to Top-Left so Bottom-Left is 100% free for the left thumb stick / steer pad! */
 body.touch-ui #bottom-left-hud {
-  top: calc(52px + var(--safe-top));
-  left: calc(10px + var(--safe-left));
+  top: calc(38px + var(--safe-top));
+  left: calc(8px + var(--safe-left));
   bottom: auto;
-  width: 124px;
-  gap: 4px;
+  width: 92px;
+  gap: 3px;
 }
 
 body.touch-ui .minimap-frame {
-  width: 124px;
-  height: 124px;
-  border-radius: 13px;
+  width: 92px;
+  height: 92px;
+  border-radius: 9px;
 }
 
 body.touch-ui .district-label {
-  font-size: 8.5px;
-  padding: 1px 5px;
+  font-size: 7px;
+  padding: 1px 4px;
 }
 
 body.touch-ui .radar-zoom-label {
-  font-size: 8px;
-  padding: 1px 5px;
+  font-size: 7px;
+  padding: 1px 4px;
 }
 
 body.touch-ui .vital-track {
-  height: 6px;
+  height: 4px;
 }
 
 /* Moves Speedometer + Radio to clean Bottom-Center between Left Steer and Right Pedals */
@@ -1896,99 +1918,99 @@ body.touch-ui #vehicle-hud {
   left: 50%;
   right: auto;
   transform: translateX(-50%);
-  bottom: calc(14px + var(--safe-bottom));
+  bottom: calc(10px + var(--safe-bottom));
   align-items: center;
-  gap: 5px;
+  gap: 3px;
 }
 
 body.touch-ui .speedo-card {
-  width: 186px;
-  padding: 7px 10px;
-  border-radius: 11px;
+  width: 132px;
+  padding: 5px 7px;
+  border-radius: 8px;
 }
 
 body.touch-ui .speed-value {
-  font-size: 36px;
+  font-size: 24px;
 }
 
 body.touch-ui .gear-value {
-  font-size: 16px;
-  padding: 1px 7px;
+  font-size: 12px;
+  padding: 1px 5px;
 }
 
 body.touch-ui .rpm-bar-track {
-  margin: 5px 0 6px;
-  height: 5px;
+  margin: 3px 0 4px;
+  height: 3.5px;
 }
 
 body.touch-ui .veh-subrow {
-  font-size: 9px;
+  font-size: 7.5px;
 }
 
 body.touch-ui .veh-hp-track,
 body.touch-ui .nitro-track {
-  width: 64px;
-  height: 5px;
+  width: 46px;
+  height: 3.5px;
 }
 
 body.touch-ui .radio-badge {
-  padding: 4px 9px;
-  font-size: 9.5px;
+  padding: 2.5px 7px;
+  font-size: 8px;
 }
 
 body.touch-ui #top-right-hud {
-  top: calc(10px + var(--safe-top));
-  right: calc(10px + var(--safe-right));
-  gap: 4px;
+  top: calc(8px + var(--safe-top));
+  right: calc(8px + var(--safe-right));
+  gap: 2.5px;
 }
 
 body.touch-ui .wanted-stars {
-  font-size: 19px;
-  gap: 3px;
+  font-size: 13px;
+  gap: 2px;
 }
 
 body.touch-ui .cash-display {
-  font-size: 27px;
+  font-size: 18px;
 }
 
 body.touch-ui .weapon-card {
-  width: 192px;
-  padding: 6px 8px;
+  width: 138px;
+  padding: 4px 6px;
 }
 
 body.touch-ui #weapon-name {
-  font-size: 15px;
+  font-size: 12px;
 }
 
 body.touch-ui #weapon-ammo {
-  font-size: 11px;
+  font-size: 9px;
 }
 
 body.touch-ui .wslot {
-  font-size: 9px;
-  padding: 6px 2px;
+  font-size: 7.5px;
+  padding: 3.5px 1px;
 }
 
 body.touch-ui #top-left-hud {
-  top: calc(10px + var(--safe-top));
-  left: calc(10px + var(--safe-left));
+  top: calc(8px + var(--safe-top));
+  left: calc(8px + var(--safe-left));
 }
 
 body.touch-ui .hud-chip {
-  min-height: 34px;
-  padding: 4px 8px;
-  font-size: 10px;
+  min-height: 26px;
+  padding: 2px 6px;
+  font-size: 8.5px;
 }
 
 body.touch-ui #interaction-prompt {
-  bottom: calc(112px + var(--safe-bottom));
-  padding: 9px 14px;
-  font-size: 11.5px;
+  bottom: calc(82px + var(--safe-bottom));
+  padding: 5px 10px;
+  font-size: 9.5px;
 }
 
 body.touch-ui #top-center-stack {
-  top: calc(52px + var(--safe-top));
-  width: min(320px, 44vw);
+  top: calc(38px + var(--safe-top));
+  width: min(245px, 44vw);
 }
 
 /* ==================== WASTED OVERLAY ==================== */
@@ -2570,87 +2592,87 @@ body.touch-ui #top-center-stack {
   }
 
   body.touch-ui #bottom-left-hud {
-    top: calc(46px + var(--safe-top));
-    width: 106px;
+    top: calc(36px + var(--safe-top));
+    width: 82px;
   }
 
   body.touch-ui .minimap-frame {
-    width: 106px;
-    height: 106px;
-  }
-
-  body.touch-ui .joystick-zone {
-    width: 148px;
-    height: 148px;
-    bottom: calc(8px + var(--safe-bottom));
-  }
-
-  body.touch-ui .joystick-base {
-    width: 104px;
-    height: 104px;
-    margin-left: -52px;
-    margin-top: -52px;
-  }
-
-  body.touch-ui .touch-right-cluster {
-    width: 174px;
-    height: 168px;
-    bottom: calc(10px + var(--safe-bottom));
-  }
-
-  body.touch-ui .touch-btn-fire {
-    width: 68px;
-    height: 68px;
-  }
-
-  body.touch-ui .touch-btn-jump {
-    width: 50px;
-    height: 50px;
-    right: 80px;
-  }
-
-  body.touch-ui .touch-btn-sprint {
-    width: 48px;
-    height: 48px;
-    right: 74px;
-    bottom: 68px;
-  }
-
-  body.touch-ui .touch-btn-aim {
-    width: 50px;
-    height: 50px;
-    bottom: 82px;
-  }
-
-  body.touch-ui .touch-btn-interact {
-    width: 56px;
-    height: 56px;
-    right: 112px;
-    bottom: 112px;
-  }
-
-  body.touch-ui .touch-steer-btn {
-    width: 64px;
-    height: 64px;
-  }
-
-  body.touch-ui .touch-pedal-gas {
-    width: 58px;
+    width: 82px;
     height: 82px;
   }
 
-  body.touch-ui .touch-pedal-brake {
-    width: 52px;
+  body.touch-ui .joystick-zone {
+    width: 116px;
+    height: 116px;
+    bottom: calc(6px + var(--safe-bottom));
+  }
+
+  body.touch-ui .joystick-base {
+    width: 80px;
+    height: 80px;
+    margin-left: -40px;
+    margin-top: -40px;
+  }
+
+  body.touch-ui .touch-right-cluster {
+    width: 136px;
+    height: 136px;
+    bottom: calc(8px + var(--safe-bottom));
+  }
+
+  body.touch-ui .touch-btn-fire {
+    width: 54px;
+    height: 54px;
+  }
+
+  body.touch-ui .touch-btn-jump {
+    width: 40px;
+    height: 40px;
+    right: 62px;
+  }
+
+  body.touch-ui .touch-btn-sprint {
+    width: 38px;
+    height: 38px;
+    right: 58px;
+    bottom: 50px;
+  }
+
+  body.touch-ui .touch-btn-aim {
+    width: 40px;
+    height: 40px;
+    bottom: 62px;
+  }
+
+  body.touch-ui .touch-btn-interact {
+    width: 44px;
+    height: 44px;
+    right: 84px;
+    bottom: 88px;
+  }
+
+  body.touch-ui .touch-steer-btn {
+    width: 48px;
+    height: 48px;
+  }
+
+  body.touch-ui .touch-pedal-gas {
+    width: 46px;
     height: 66px;
   }
 
+  body.touch-ui .touch-pedal-brake {
+    width: 40px;
+    height: 52px;
+  }
+
   body.touch-ui .speedo-card {
-    width: 168px;
-    padding: 6px 9px;
+    width: 122px;
+    padding: 4px 6px;
   }
 
   body.touch-ui .speed-value {
-    font-size: 32px;
+    font-size: 21px;
   }
 }
 
@@ -2661,61 +2683,61 @@ body.touch-ui #top-center-stack {
   }
 
   body.touch-ui #top-center-stack {
-    top: calc(192px + var(--safe-top));
-    width: min(340px, 92vw);
+    top: calc(148px + var(--safe-top));
+    width: min(290px, 86vw);
   }
 
   body.touch-ui #bottom-left-hud {
-    top: calc(54px + var(--safe-top));
-    width: 116px;
+    top: calc(38px + var(--safe-top));
+    width: 88px;
   }
 
   body.touch-ui .minimap-frame {
-    width: 116px;
-    height: 116px;
-  }
-
-  body.touch-ui .weapon-card {
-    width: 168px;
-  }
-
-  body.touch-ui .wslot {
-    font-size: 8.5px;
-    padding: 6px 1px;
-  }
-
-  /* In portrait driving, lift speedo above the bottom steer/pedal row so zero overlap happens on 360px widths */
-  body.touch-ui #vehicle-hud {
-    bottom: calc(192px + var(--safe-bottom));
-  }
-
-  body.touch-ui #interaction-prompt {
-    bottom: calc(206px + var(--safe-bottom));
-  }
-
-  body.touch-ui .touch-steer-pad {
-    gap: 8px;
-    left: calc(10px + var(--safe-left));
-    bottom: calc(18px + var(--safe-bottom));
-  }
-
-  body.touch-ui .touch-steer-btn {
-    width: 64px;
-    height: 66px;
-  }
-
-  body.touch-ui .touch-driving-cluster {
-    right: calc(10px + var(--safe-right));
-    bottom: calc(18px + var(--safe-bottom));
-  }
-
-  body.touch-ui .touch-pedal-gas {
-    width: 60px;
+    width: 88px;
     height: 88px;
   }
 
-  body.touch-ui .touch-pedal-brake {
-    width: 54px;
+  body.touch-ui .weapon-card {
+    width: 132px;
+  }
+
+  body.touch-ui .wslot {
+    font-size: 7px;
+    padding: 3.5px 1px;
+  }
+
+  /* In portrait driving, lift speedo cleanly above the compact bottom steer/pedal row */
+  body.touch-ui #vehicle-hud {
+    bottom: calc(148px + var(--safe-bottom));
+  }
+
+  body.touch-ui #interaction-prompt {
+    bottom: calc(158px + var(--safe-bottom));
+  }
+
+  body.touch-ui .touch-steer-pad {
+    gap: 6px;
+    left: calc(8px + var(--safe-left));
+    bottom: calc(14px + var(--safe-bottom));
+  }
+
+  body.touch-ui .touch-steer-btn {
+    width: 50px;
+    height: 52px;
+  }
+
+  body.touch-ui .touch-driving-cluster {
+    right: calc(8px + var(--safe-right));
+    bottom: calc(14px + var(--safe-bottom));
+  }
+
+  body.touch-ui .touch-pedal-gas {
+    width: 48px;
     height: 70px;
+  }
+
+  body.touch-ui .touch-pedal-brake {
+    width: 42px;
+    height: 56px;
   }
 }

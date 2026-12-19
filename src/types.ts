@@ -15,19 +15,24 @@ export type VehicleArchetypeId =
   | 'police'
   | 'police_interceptor'
   | 'sedan_sports'
+  | 'compact_coupe'
   | 'suv'
   | 'taxi'
   | 'race'
   | 'ambulance'
   | 'firetruck'
-  | 'truck';
+  | 'truck'
+  | 'city_bus'
+  | 'speedboat'
+  | 'yacht';
 
-export type CharacterModelId = 'soldier' | 'xbot' | 'robot';
+export type CharacterModelId = 'michelle' | 'soldier' | 'xbot';
 export type ParticleKind = 'smoke' | 'skid' | 'spark' | 'splash';
 
 export interface VehicleStats {
   name: string;
   archetype: VehicleArchetypeId;
+  isBoat?: boolean;
   maxSpeed: number; // m/s
   reverseSpeed: number; // m/s
   acceleration: number; // m/s^2
@@ -128,6 +133,11 @@ export interface PbrTextureSet {
   rough: THREE.Texture | null;
 }
 
+export interface FacadePbrSet extends PbrTextureSet {
+  metal: THREE.Texture | null;
+  emissive: THREE.Texture | null;
+}
+
 export interface MergedMeshPart {
   geometry: THREE.BufferGeometry;
   material: THREE.Material;
@@ -148,6 +158,9 @@ export interface VehicleRig {
   steeringSpinAxis: 'x' | 'y' | 'z';
   headlights: THREE.Mesh[];
   taillights: THREE.Mesh[];
+  headlightMaterials?: THREE.MeshStandardMaterial[];
+  headlightBeams?: THREE.Object3D[];
+  headlightFlares?: THREE.Object3D[];
   brakeLightMaterials: THREE.MeshStandardMaterial[];
   policeLightbar?: {
     redMesh: THREE.Mesh;
@@ -158,4 +171,6 @@ export interface VehicleRig {
   nitroFlames: THREE.Mesh[];
   cockpitRig: THREE.Group | null;
   bodyPaintMaterials: THREE.MeshStandardMaterial[];
+  boatWakeMesh?: THREE.Mesh;
+  propellers?: THREE.Object3D[];
 }

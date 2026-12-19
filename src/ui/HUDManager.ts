@@ -787,6 +787,21 @@ export class HUDManager {
         ctx.beginPath();
         ctx.arc(vx, vy, 4.8, 0, Math.PI * 2);
         ctx.fill();
+      } else if (v.stats.isBoat) {
+        ctx.save();
+        ctx.translate(vx, vy);
+        ctx.rotate(-v.heading + Math.PI);
+        ctx.fillStyle = v.driverType === 'npc' ? '#7ef4ff' : '#00f0ff';
+        ctx.strokeStyle = '#042a40';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, -5.2);
+        ctx.lineTo(3.4, 4.2);
+        ctx.lineTo(-3.4, 4.2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
       } else {
         ctx.fillStyle = v.driverType === 'npc' ? 'rgba(255,255,255,0.85)' : 'rgba(0,240,255,0.65)';
         ctx.fillRect(vx - 2.2, vy - 2.2, 4.4, 4.4);
@@ -812,8 +827,8 @@ export class HUDManager {
     ctx.restore();
 
     // Orbit the crisp North compass indicator along the radar rim
-    const frameW = this.minimapFrame.clientWidth || 124;
-    const rimR = frameW * 0.5 - 12;
+    const frameW = this.minimapFrame.clientWidth || 92;
+    const rimR = frameW * 0.5 - 9;
     const nx = Math.sin(cameraYaw) * rimR;
     const ny = -Math.cos(cameraYaw) * rimR;
     this.minimapNorth.style.transform = `translate3d(${nx.toFixed(1)}px, ${ny.toFixed(1)}px, 0)`;

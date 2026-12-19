@@ -15,7 +15,7 @@ import { CombatAndWantedSystem } from './systems/CombatAndWantedSystem';
 import { MissionSystem } from './systems/MissionSystem';
 import { HUDManager } from './ui/HUDManager';
 import { TouchControls } from './ui/TouchControls';
-import { ParticleKind, PlayMode, QualityPreset } from './types';
+import { ParticleKind, PlayMode, QualityPreset, TimeOfDayPreset } from './types';
 
 interface PooledParticle {
   mesh: THREE.Mesh;
@@ -90,6 +90,10 @@ export class Game {
   private projScreenMatrix = new THREE.Matrix4();
   private introSunTarget = new THREE.Vector3(140, 0, 0);
   private splashPosScratch = new THREE.Vector3();
+  private playerHeadlightSpot: THREE.SpotLight;
+  private headlightPosScratch = new THREE.Vector3();
+  private headlightTargetScratch = new THREE.Vector3();
+  private headlightFwdScratch = new THREE.Vector3();
 
   constructor(container: HTMLElement) {
     this.container = container;
@@ -100,29 +104,36 @@ export class Game {
     });
     // Default 1.25x DPR cap (1.15x on coarse-pointer phones) + Adaptive FPS Governor keeps screens sharp & locked at high FPS!
     this.isCoarsePointer = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    this.bloomEnabled = !this.isCoarsePointer;
     this.currentPixelRatio = Math.min(window.devicePixelRatio || 1, this.isCoarsePointer ? 1.15 : 1.25);
     this.renderer.setPixelRatio(this.currentPixelRatio);
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.06;
+    this.renderer.toneMappingExposure = 1.08;
     this.container.appendChild(this.renderer.domElement);
 
     this.scene = new THREE.Scene();
-    this.scene.fog = new THREE.FogExp2(0x2e1f3a, 0.00145);
+    this.scene.fog = new THREE.FogExp2(0x382440, 0.0013);
 
-    this.camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.15, 650);
+    this.camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.15, 1800);
     this.scene.add(this.camera);
 
-    // Optional Post-FX Bloom composer (toggled with [B])
+    // Pre-allocated real 3D Xenon Headlight SpotLight for the player's active vehicle (zero runtime shader recompile!)
+    this.playerHeadlightSpot = new THREE.SpotLight(0xeef6ff, 0, 54, 0.56, 0.72, 0.65);
+    this.playerHeadlightSpot.castShadow = false;
+    this.scene.add(this.playerHeadlightSpot);
+    this.scene.add(this.playerHeadlightSpot.target);
+
+    // Physically-calibrated HDR Bloom composer (toggled with [B] or Pause Menu)
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     const bloomPass = new UnrealBloomPass(
       new THREE.Vector2(Math.floor(window.innerWidth * 0.5), Math.floor(window.innerHeight * 0.5)),
-      0.35,
-      0.3,
-      0.85
+      0.22,
+      0.32,
+      0.88
     );
     this.composer.addPass(bloomPass);
     this.composer.addPass(new OutputPass());
@@ -254,12 +265,8 @@ export class Game {
       this.hud.setLoadingProgress(pct, label);
     });
 
-    if (this.assets.envMap) {
-      this.scene.environment = this.assets.envMap;
-      this.scene.environmentIntensity = 1.1;
-    }
-
     this.city.build(this.scene, this.assets);
+    this.applyAtmosphereEnvironment(this.city.timeOfDay);
 
     this.player = new PlayerController(this.assets, this.scene);
     this.camera.add(this.player.fpViewModel.root);
@@ -428,13 +435,31 @@ export class Game {
     this.hud.showToast(`Switched protagonist to ${p.toUpperCase()}`, 'pink');
   }
 
+  private applyAtmosphereEnvironment(preset: TimeOfDayPreset): void {
+    const env = this.assets.getEnvMap(preset);
+    if (env) {
+      this.scene.environment = env;
+    }
+    this.assets.applyHeadlightTimeOfDay(preset);
+    if (preset === 'night') {
+      this.scene.environmentIntensity = 0.85;
+      this.renderer.toneMappingExposure = 1.16;
+      this.scene.fog = new THREE.FogExp2(0x080c1a, 0.0014);
+    } else if (preset === 'noon') {
+      this.scene.environmentIntensity = 1.15;
+      this.renderer.toneMappingExposure = 1.02;
+      this.scene.fog = new THREE.FogExp2(0x9ad0ee, 0.00088);
+    } else {
+      this.scene.environmentIntensity = 1.2;
+      this.renderer.toneMappingExposure = 1.08;
+      this.scene.fog = new THREE.FogExp2(0x382440, 0.0013);
+    }
+  }
+
   private cycleTimeOfDay(): void {
     const next = this.city.cycleTimeOfDay();
+    this.applyAtmosphereEnvironment(next);
     this.hud.setTimeOfDayLabel(next);
-    this.scene.fog = new THREE.FogExp2(
-      next === 'night' ? 0x0b0e1e : next === 'sunset' ? 0x2e1f3a : 0x87c8eb,
-      next === 'noon' ? 0.00095 : 0.00145
-    );
     this.audio.playChime('switch');
     this.hud.showToast(`Atmosphere: ${next.toUpperCase()}`, 'gold');
   }
@@ -528,18 +553,38 @@ export class Game {
     const left = car.getLeftVector();
     const fwd = car.getForwardVector();
 
-    const candidates = [
-      car.position.clone().addScaledVector(left, car.stats.width * 0.5 + 1.15),
-      car.position.clone().addScaledVector(left, -(car.stats.width * 0.5 + 1.15)),
-      car.position.clone().addScaledVector(fwd, -(car.stats.length * 0.5 + 1.4))
-    ];
+    const candidates = car.stats.isBoat
+      ? [
+          car.position.clone().addScaledVector(left, car.stats.width * 0.5 + 2.4),
+          car.position.clone().addScaledVector(left, -(car.stats.width * 0.5 + 2.4)),
+          car.position.clone().addScaledVector(left, car.stats.width * 0.5 + 4.2),
+          car.position.clone().addScaledVector(left, -(car.stats.width * 0.5 + 4.2)),
+          car.position.clone().addScaledVector(fwd, car.stats.length * 0.5 + 2.2),
+          car.position.clone().addScaledVector(fwd, -(car.stats.length * 0.5 + 2.2))
+        ]
+      : [
+          car.position.clone().addScaledVector(left, car.stats.width * 0.5 + 1.15),
+          car.position.clone().addScaledVector(left, -(car.stats.width * 0.5 + 1.15)),
+          car.position.clone().addScaledVector(fwd, -(car.stats.length * 0.5 + 1.4))
+        ];
 
     let exitPos = candidates[0];
-    for (const c of candidates) {
-      const check = this.city.resolveCircleCollision(c.x, c.z, 0.55);
-      if (!check.collided) {
-        exitPos = c;
-        break;
+    if (car.stats.isBoat) {
+      // Prefer stepping directly onto a dry Marina Pier deck or dry sandy beach when docked!
+      const pierSpot = candidates.find((c) => this.city.isOnPier(c.x, c.z));
+      const landSpot = candidates.find((c) => this.city.isDryLand(c.x, c.z));
+      if (pierSpot) {
+        exitPos = pierSpot;
+      } else if (landSpot) {
+        exitPos = landSpot;
+      }
+    } else {
+      for (const c of candidates) {
+        const check = this.city.resolveCircleCollision(c.x, c.z, 0.55);
+        if (!check.collided) {
+          exitPos = c;
+          break;
+        }
       }
     }
 
@@ -548,7 +593,9 @@ export class Game {
     this.playMode = 'on_foot';
     this.audio.setInVehicle(false);
 
-    this.player.position.set(exitPos.x, car.position.y, exitPos.z);
+    const exitGroundY = this.city.getGroundAndRampHeight(exitPos.x, exitPos.z).height;
+    const spawnY = car.stats.isBoat ? Math.max(car.position.y + 0.25, exitGroundY) : car.position.y;
+    this.player.position.set(exitPos.x, spawnY, exitPos.z);
     this.player.heading = car.heading;
     this.player.velocity.set(fwd.x * car.speed * 0.35, 0, fwd.z * car.speed * 0.35);
     this.cameraCtrl.yaw = car.heading + Math.PI;
@@ -988,9 +1035,8 @@ export class Game {
       if (nearCar) {
         hasInteractTarget = true;
         interactIsHijack = nearCar.driverType === 'npc';
-        const label = interactIsHijack
-          ? `HIJACK ${nearCar.stats.name}`
-          : `ENTER ${nearCar.stats.name}`;
+        const actionVerb = interactIsHijack ? 'HIJACK' : nearCar.stats.isBoat ? 'BOARD' : 'ENTER';
+        const label = `${actionVerb} ${nearCar.stats.name}`;
         this.hud.setInteractionPrompt(true, label, interactIsHijack, this.touchControls.isActive);
       } else {
         const nearBeacon = this.missions.findNearbyBeacon(this.player.position);
@@ -1068,6 +1114,32 @@ export class Game {
         this.hud.showToast('VEHICLE ENGINE BLOWN — BAILING OUT!', 'danger');
         this.exitCurrentVehicle();
       }
+    }
+
+    // Real-time 3D Xenon Headlight SpotLight illuminating road, buildings & waves ahead of player vehicle
+    if (this.playMode === 'driving' && this.activeVehicle && !this.activeVehicle.isDestroyed && !this.activeVehicle.isFlooded) {
+      const spotPower = this.city.timeOfDay === 'night' ? 11.5 : this.city.timeOfDay === 'sunset' ? 5.2 : 0.0;
+      this.playerHeadlightSpot.intensity = spotPower;
+      if (spotPower > 0.01) {
+        const v = this.activeVehicle;
+        v.getForwardVector(this.headlightFwdScratch);
+        const lightY = v.stats.isBoat ? v.stats.height * 0.62 : Math.min(0.85, v.stats.height * 0.48);
+        this.headlightPosScratch
+          .copy(v.position)
+          .addScaledVector(this.headlightFwdScratch, v.stats.length * 0.5 + 0.35);
+        this.headlightPosScratch.y += lightY;
+
+        this.headlightTargetScratch
+          .copy(this.headlightPosScratch)
+          .addScaledVector(this.headlightFwdScratch, 24.0);
+        this.headlightTargetScratch.y -= 1.25 + Math.sin(v.pitch) * 14.0;
+
+        this.playerHeadlightSpot.position.copy(this.headlightPosScratch);
+        this.playerHeadlightSpot.target.position.copy(this.headlightTargetScratch);
+        this.playerHeadlightSpot.target.updateMatrixWorld();
+      }
+    } else {
+      this.playerHeadlightSpot.intensity = 0;
     }
 
     this.touchControls.syncContext(

@@ -478,7 +478,7 @@ export class TouchControls {
   }
 
   private updateJoystickVector(clientX: number, clientY: number): void {
-    const maxR = 46;
+    const maxR = Math.max(28, (this.joyBaseEl.offsetWidth || 90) * 0.38);
     const dx = clientX - this.joyCenterX;
     const dy = clientY - this.joyCenterY;
     const dist = Math.hypot(dx, dy);

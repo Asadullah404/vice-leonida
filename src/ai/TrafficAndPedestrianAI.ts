@@ -34,17 +34,19 @@ const CAR_PAINTS = [
   0x3a86ff
 ];
 
-// Realistic Objaverse city traffic roster (1K-14K tris each; hero Ferraris & Concept GT remain parked on Ocean Drive!)
+// Realistic Objaverse city traffic roster (full-detail PBR meshes + clearcoat paint!)
 const TRAFFIC_ARCHETYPES: VehicleArchetypeId[] = [
   'race',
   'sedan_sports',
+  'compact_coupe',
   'suv',
   'taxi',
-  'taxi',
+  'compact_coupe',
   'sedan_sports',
   'suv',
   'race',
   'police',
+  'city_bus',
   'ambulance',
   'firetruck',
   'truck'
@@ -53,6 +55,22 @@ const TRAFFIC_ARCHETYPES: VehicleArchetypeId[] = [
 const NOOP = (): void => {};
 const _crashMidScratch = new THREE.Vector3();
 const _pedCullSphere = new THREE.Sphere(new THREE.Vector3(), 1.8);
+
+// 12-waypoint 360° offshore coastal loop circling Vice Leonida Island cleanly outside both Marina Piers
+const OFFSHORE_BOAT_LOOP: [number, number][] = [
+  [288, -120],
+  [288, 22],
+  [288, 170],
+  [230, 278],
+  [75, 286],
+  [-45, 286],
+  [-210, 282],
+  [-368, 190],
+  [-374, 20],
+  [-372, -195],
+  [-215, -368],
+  [115, -366]
+];
 
 let NEXT_PED_ID = 1;
 
@@ -87,8 +105,10 @@ export class TrafficAndPedestrianAI {
       { archetype: 'supercar', x: 171.8, z: -12.0, heading: Math.PI, paint: 0xe6192e },
       { archetype: 'concept_coupe', x: 171.8, z: -28.0, heading: Math.PI, paint: 0x00d9ff },
       { archetype: 'sedan_sports', x: 171.8, z: 24.0, heading: 0, paint: 0xffb703 },
+      { archetype: 'compact_coupe', x: 171.8, z: 42.0, heading: Math.PI, paint: 0x3a86ff },
       { archetype: 'suv', x: 171.8, z: -48.0, heading: Math.PI, paint: 0xf8f9fa },
       { archetype: 'taxi', x: 96.5, z: -18.0, heading: 0, paint: 0xffc800 },
+      { archetype: 'city_bus', x: 96.5, z: -64.0, heading: 0, paint: 0x2ec4b6 },
       { archetype: 'police', x: -8.5, z: -32.0, heading: 0, paint: 0x11131a },
       { archetype: 'firetruck', x: -8.5, z: 45.0, heading: 0, paint: 0xd90429 },
       { archetype: 'ambulance', x: 96.5, z: 42.0, heading: Math.PI, paint: 0xffffff },
@@ -100,6 +120,43 @@ export class TrafficAndPedestrianAI {
       v.setPose(sp.x, 0, sp.z, sp.heading);
       v.isParkedAmbient = true;
       this.vehicles.push(v);
+    }
+
+    // 1b. Moored Driveable Boats right alongside both Vice Marina Boat Piers!
+    const dockedBoats: {
+      archetype: 'speedboat' | 'yacht';
+      x: number;
+      z: number;
+      heading: number;
+      paint: number;
+    }[] = [
+      { archetype: 'speedboat', x: 256.8, z: 31.5, heading: 0, paint: 0xff2e93 },
+      { archetype: 'speedboat', x: 256.8, z: 12.5, heading: Math.PI, paint: 0x00d9ff },
+      { archetype: 'yacht', x: 249.5, z: -1.6, heading: -Math.PI / 2, paint: 0xf8f9fa },
+      { archetype: 'speedboat', x: -35.5, z: 256.8, heading: Math.PI / 2, paint: 0xff6b35 }
+    ];
+    for (const db of dockedBoats) {
+      const b = new Vehicle(this.assets, db.archetype, db.paint, this.scene);
+      b.setPose(db.x, WATER_LEVEL - 0.06, db.z, db.heading);
+      b.isParkedAmbient = true;
+      this.vehicles.push(b);
+    }
+
+    // 1c. 6 Live AI-Piloted Offshore Speedboats & Yachts cruising around the 360° island coast!
+    const cruiserColors = [0x00d9ff, 0xf8f9fa, 0xff2e93, 0xffb703, 0x3a86ff, 0xf8f9fa];
+    for (let i = 0; i < 6; i++) {
+      const wpIdx = (i * 2) % OFFSHORE_BOAT_LOOP.length;
+      const nextWpIdx = (wpIdx + 1) % OFFSHORE_BOAT_LOOP.length;
+      const [wx, wz] = OFFSHORE_BOAT_LOOP[wpIdx];
+      const [nx, nz] = OFFSHORE_BOAT_LOOP[nextWpIdx];
+      const arch: 'speedboat' | 'yacht' = i % 2 === 0 ? 'speedboat' : 'yacht';
+      const boat = new Vehicle(this.assets, arch, cruiserColors[i % cruiserColors.length], this.scene);
+      const heading = Math.atan2(nx - wx, nz - wz);
+      boat.setPose(wx, WATER_LEVEL - 0.06, wz, heading);
+      boat.boatWaypointIdx = nextWpIdx;
+      boat.aiTargetSpeed = arch === 'yacht' ? 11.5 : 17.5;
+      boat.attachNpcDriver(this.assets, false);
+      this.vehicles.push(boat);
     }
 
     // 2. 16 Active AI Bot-Driven Traffic Cars cruising every boulevard (fast realistic Objaverse rigs)
@@ -116,21 +173,26 @@ export class TrafficAndPedestrianAI {
       const heading = Math.atan2(seg.toX - seg.fromX, seg.toZ - seg.fromZ);
       v.setPose(x, 0, z, heading);
       v.currentSegment = seg;
-      v.aiTargetSpeed = archetype === 'truck' || archetype === 'firetruck' ? 11.5 : 13.5 + (i % 4) * 1.4;
+      v.aiTargetSpeed =
+        archetype === 'city_bus'
+          ? 10.5
+          : archetype === 'truck' || archetype === 'firetruck'
+            ? 11.5
+            : 13.5 + (i % 4) * 1.4;
       v.attachNpcDriver(this.assets, false);
       this.vehicles.push(v);
     }
 
-    // 3. 16 Pooled Animated Sidewalk Pedestrians (Soldier & Robot only — never 49K-tri Xbot!)
-    const pedModels: CharacterModelId[] = ['soldier', 'robot', 'soldier', 'robot'];
+    // 3. 16 Pooled Realistic Rigged Human Sidewalk Pedestrians (Michelle & Soldier — zero cartoon robots!)
+    const pedModels: CharacterModelId[] = ['michelle', 'soldier', 'michelle', 'soldier'];
     const outfits = [
-      [0xff2e93, 0x222638],
-      [0x00d9ff, 0x1b263b],
-      [0xffbe0b, 0x3a0ca3],
-      [0x06d6a0, 0x073b4c],
-      [0xff6b6b, 0x2b2d42],
-      [0xf8f9fa, 0x4cc9f0],
-      [0xc77dff, 0x240046]
+      [0xffffff, 0x222638],
+      [0x3d5a80, 0x1b263b],
+      [0xffffff, 0x3a0ca3],
+      [0x588157, 0x073b4c],
+      [0xbc6c25, 0x2b2d42],
+      [0xd8dee9, 0x4cc9f0],
+      [0x6d597a, 0x240046]
     ];
 
     for (let i = 0; i < 16; i++) {
@@ -201,14 +263,15 @@ export class TrafficAndPedestrianAI {
 
   public findNearestEnterableVehicle(playerPos: THREE.Vector3, maxDist = 4.9): Vehicle | null {
     let best: Vehicle | null = null;
-    let bestDistSq = maxDist * maxDist;
+    let bestDistSq = Infinity;
     for (const v of this.vehicles) {
       if (v.isDestroyed || v.isFlooded || v.driverType === 'player') continue;
       if (Math.abs(v.speed) > 19.5) continue;
+      const limit = v.stats.isBoat ? 6.4 : maxDist;
       const dx = v.position.x - playerPos.x;
       const dz = v.position.z - playerPos.z;
       const dSq = dx * dx + dz * dz;
-      if (dSq < bestDistSq) {
+      if (dSq < limit * limit && dSq < bestDistSq) {
         bestDistSq = dSq;
         best = v;
       }
@@ -221,6 +284,10 @@ export class TrafficAndPedestrianAI {
     vehicle.speed *= 0.2;
     const ejected = vehicle.detachNpcDriver();
     if (!ejected) return false;
+
+    if (vehicle.stats.isBoat && !this.city.isDryLand(ejected.exitWorldPos.x, ejected.exitWorldPos.z)) {
+      return true;
+    }
 
     const col = this.city.resolveCircleCollision(ejected.exitWorldPos.x, ejected.exitWorldPos.z, 0.5);
     ejected.exitWorldPos.x = col.x;
@@ -305,20 +372,33 @@ export class TrafficAndPedestrianAI {
   ): void {
     this.syncPoliceForce(wantedLevel, playerPos);
 
-    // 1. Update AI & Empty Vehicles (tight distance culling + seated NPC driver culling)
+    // 1. Update AI & Empty Vehicles (tight distance culling + live boat wave bobbing & offshore patrol)
     for (const v of this.vehicles) {
       if (v.driverType === 'player') continue;
 
       const distSq = v.position.distanceToSquared(playerPos);
-      v.root.visible = distSq < 195 * 195;
+      const maxVis = v.stats.isBoat ? 420 : 195;
+      v.root.visible = distSq < maxVis * maxVis;
 
       // Hide seated skinned NPC driver beyond 40m (invisible through tinted glass anyway!)
       if (v.npcDriver) {
-        v.npcDriver.root.visible = distSq < 40 * 40;
+        v.npcDriver.root.visible = distSq < 48 * 48;
       }
 
       if (v.driverType === 'none' || v.isDestroyed || v.isFlooded) {
-        if (Math.abs(v.speed) > 0.05 || !v.onGround) {
+        if (v.stats.isBoat) {
+          if (v.root.visible || Math.abs(v.speed) > 0.05) {
+            v.updatePhysics(
+              dt,
+              { throttle: 0, steer: 0, handbrake: false, nitro: false },
+              this.city,
+              NOOP,
+              NOOP,
+              NOOP,
+              spawnParticle
+            );
+          }
+        } else if (Math.abs(v.speed) > 0.05 || !v.onGround) {
           v.updatePhysics(
             dt,
             { throttle: 0, steer: 0, handbrake: true, nitro: false },
@@ -332,7 +412,9 @@ export class TrafficAndPedestrianAI {
         continue;
       }
 
-      if (v.isPolicePursuer && wantedLevel > 0) {
+      if (v.stats.isBoat) {
+        this.updateMaritimeBoatAI(dt, v, spawnParticle);
+      } else if (v.isPolicePursuer && wantedLevel > 0) {
         this.updatePolicePursuitCar(dt, v, playerPos, spawnParticle);
       } else {
         this.updateCivilianTrafficCar(dt, v, playerPos, spawnParticle);
@@ -492,6 +574,39 @@ export class TrafficAndPedestrianAI {
         ped.human.update(dt);
       }
     }
+  }
+
+  private updateMaritimeBoatAI(
+    dt: number,
+    boat: Vehicle,
+    spawnParticle: (kind: ParticleKind, pos: THREE.Vector3) => void
+  ): void {
+    const [tx, tz] = OFFSHORE_BOAT_LOOP[boat.boatWaypointIdx % OFFSHORE_BOAT_LOOP.length];
+    const dx = tx - boat.position.x;
+    const dz = tz - boat.position.z;
+    if (dx * dx + dz * dz < 26 * 26) {
+      boat.boatWaypointIdx = (boat.boatWaypointIdx + 1) % OFFSHORE_BOAT_LOOP.length;
+    }
+
+    const [wx, wz] = OFFSHORE_BOAT_LOOP[boat.boatWaypointIdx];
+    const targetHeading = Math.atan2(wx - boat.position.x, wz - boat.position.z);
+    let angleDiff = ((targetHeading - boat.heading + Math.PI) % (Math.PI * 2)) - Math.PI;
+    if (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
+    const steer = THREE.MathUtils.clamp(angleDiff * 1.4, -1, 1);
+
+    let desiredSpeed = boat.aiTargetSpeed;
+    if (Math.abs(angleDiff) > 0.45) desiredSpeed *= 0.65;
+    const throttle = boat.speed < desiredSpeed - 0.8 ? 0.55 : boat.speed > desiredSpeed + 1.5 ? -0.35 : 0.12;
+
+    boat.updatePhysics(
+      dt,
+      { throttle, steer, handbrake: false, nitro: false },
+      this.city,
+      NOOP,
+      NOOP,
+      NOOP,
+      spawnParticle
+    );
   }
 
   private updateCivilianTrafficCar(

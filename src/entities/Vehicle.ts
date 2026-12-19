@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { AssetManager } from '../assets/AssetManager';
-import { CityBuilder, WATER_LEVEL } from '../world/CityBuilder';
+import { CityBuilder, getIslandTerrainHeight, WATER_LEVEL } from '../world/CityBuilder';
 import {
   CameraViewMode,
+  CharacterModelId,
   LaneSegment,
   ParticleKind,
   VehicleArchetypeId,
@@ -18,6 +19,7 @@ const _spinAxisX = new THREE.Vector3(1, 0, 0);
 const _spinAxisZ = new THREE.Vector3(0, 0, 1);
 const _qWheelSpin = new THREE.Quaternion();
 const _vScratch = new THREE.Vector3();
+const _vWaveNorm = new THREE.Vector3();
 
 export interface VehicleControlInput {
   throttle: number;
@@ -35,6 +37,7 @@ export class Vehicle {
   public position = new THREE.Vector3();
   public heading = 0;
   public pitch = 0;
+  public roll = 0;
   public speed = 0;
   public lateralSpeed = 0;
   public verticalVelocity = 0;
@@ -57,10 +60,11 @@ export class Vehicle {
   public paintHex: number;
 
   public npcDriver: AnimatedHuman | null = null;
-  public npcDriverStyle: { modelId: 'soldier' | 'xbot' | 'robot'; primary: number; accent: number } | null = null;
+  public npcDriverStyle: { modelId: CharacterModelId; primary: number; accent: number } | null = null;
   private playerSeatAvatar: AnimatedHuman | null = null;
 
   public currentSegment: LaneSegment | null = null;
+  public boatWaypointIdx = 0;
   public aiTargetSpeed = 14;
   public aiPanicTimer = 0;
   public aiHonkCooldown = 0;
@@ -107,13 +111,8 @@ export class Vehicle {
 
   public attachNpcDriver(assets: AssetManager, isCop = false): void {
     if (this.npcDriver) return;
-    // Extreme optimization: use lightweight Soldier (11K) or Robot (3.2K) instead of 49K Xbot!
-    const modelId: 'soldier' | 'xbot' | 'robot' = isCop
-      ? 'soldier'
-      : Math.random() > 0.45
-        ? 'soldier'
-        : 'robot';
-    const civilianColors = [0xff4791, 0x00d2ff, 0xffb347, 0x9b5de5, 0x00f5d4, 0xf15bb5, 0xfee440, 0x4cc9f0];
+    const modelId: CharacterModelId = isCop ? 'soldier' : Math.random() > 0.5 ? 'michelle' : 'soldier';
+    const civilianColors = [0xffffff, 0xd8dee9, 0x8d99ae, 0xbc6c25, 0x457b9d, 0x6d597a, 0x588157, 0x3d5a80];
     const primary = isCop ? 0x1a2d5a : civilianColors[Math.floor(Math.random() * civilianColors.length)];
     const accent = isCop ? 0x00b4ff : 0x222638;
 
@@ -130,11 +129,11 @@ export class Vehicle {
 
   public detachNpcDriver(): {
     exitWorldPos: THREE.Vector3;
-    style: { modelId: 'soldier' | 'xbot' | 'robot'; primary: number; accent: number };
+    style: { modelId: CharacterModelId; primary: number; accent: number };
   } | null {
     if (!this.npcDriver) return null;
     this.root.remove(this.npcDriver.root);
-    const style = this.npcDriverStyle ?? { modelId: 'xbot', primary: 0xff4791, accent: 0x222638 };
+    const style = this.npcDriverStyle ?? { modelId: 'michelle', primary: 0xffffff, accent: 0x222638 };
     this.npcDriver = null;
     this.npcDriverStyle = null;
     this.driverType = 'none';
@@ -149,9 +148,9 @@ export class Vehicle {
     this.driverType = 'player';
     this.isParkedAmbient = false;
     if (!this.playerSeatAvatar) {
-      const modelId = protagonist === 'lucia' ? 'xbot' : 'soldier';
-      const primary = protagonist === 'lucia' ? 0xff2e93 : 0x26b5a9;
-      const accent = protagonist === 'lucia' ? 0x00f0ff : 0xffae42;
+      const modelId: CharacterModelId = protagonist === 'lucia' ? 'michelle' : 'soldier';
+      const primary = protagonist === 'lucia' ? 0xffffff : 0x3b4d61;
+      const accent = protagonist === 'lucia' ? 0xff2e93 : 0xd4a373;
       this.playerSeatAvatar = new AnimatedHuman(assets, modelId, primary, accent);
       this.playerSeatAvatar.root.scale.setScalar(0.84);
       this.playerSeatAvatar.root.position.copy(this.stats.driverSeatLocal);
@@ -205,6 +204,11 @@ export class Vehicle {
     onWaterFlood: () => void,
     spawnParticle: (kind: ParticleKind, pos: THREE.Vector3) => void
   ): void {
+    if (this.stats.isBoat) {
+      this.updateBoatPhysics(dt, input, city, onCrash, spawnParticle);
+      return;
+    }
+
     const disabled = this.isDestroyed || this.isFlooded;
     const effectiveMaxSpeed = disabled
       ? 0
@@ -454,6 +458,195 @@ export class Vehicle {
       const low = (gearNum - 1) * 26;
       const gearFrac = THREE.MathUtils.clamp((absMph - low) / 26, 0, 1);
       this.rpm = 0.26 + gearFrac * 0.72;
+    }
+  }
+
+  private updateBoatPhysics(
+    dt: number,
+    input: VehicleControlInput,
+    city: CityBuilder,
+    onCrash: (impactSpeed: number) => void,
+    spawnParticle: (kind: ParticleKind, pos: THREE.Vector3) => void
+  ): void {
+    this.isFlooded = false;
+    this.submergedDepth = 0;
+    this.onGround = true;
+
+    const disabled = this.isDestroyed;
+    const nitroOn = !disabled && input.nitro && input.throttle > 0.15 && this.nitro > 2;
+    if (nitroOn) {
+      this.nitro = Math.max(0, this.nitro - dt * 26);
+    } else {
+      this.nitro = Math.min(100, this.nitro + dt * 12);
+    }
+    for (const flame of this.rig.nitroFlames) {
+      flame.visible = nitroOn;
+      if (nitroOn) flame.scale.set(1, 0.8 + Math.random() * 0.7, 1);
+    }
+
+    const effectiveMaxSpeed = disabled ? 0 : this.stats.maxSpeed * (nitroOn ? 1.32 : 1.0);
+    if (disabled) {
+      this.speed = THREE.MathUtils.lerp(this.speed, 0, Math.min(1, dt * 2.5));
+    } else if (input.throttle > 0.05) {
+      const accel = this.stats.acceleration * (nitroOn ? 1.55 : 1.0);
+      this.speed += accel * input.throttle * dt;
+    } else if (input.throttle < -0.05) {
+      if (this.speed > 1.2) {
+        this.speed -= this.stats.brakeForce * Math.abs(input.throttle) * dt;
+      } else {
+        this.speed += this.stats.acceleration * 0.55 * input.throttle * dt;
+      }
+    } else {
+      // Natural hydrodynamic hull drag
+      this.speed *= Math.max(0, 1 - dt * 1.35);
+      if (Math.abs(this.speed) < 0.04) this.speed = 0;
+    }
+
+    if (input.handbrake) {
+      this.speed *= Math.max(0, 1 - dt * 3.8);
+    }
+
+    this.speed = THREE.MathUtils.clamp(this.speed, -this.stats.reverseSpeed, effectiveMaxSpeed);
+
+    const speedNorm = Math.min(1, Math.abs(this.speed) / Math.max(1, this.stats.maxSpeed));
+    const maxSteer = THREE.MathUtils.lerp(0.62, 0.34, speedNorm * 0.75);
+    this.steerAngle = THREE.MathUtils.lerp(this.steerAngle, input.steer * maxSteer, Math.min(1, dt * 7.5));
+
+    if (!disabled && (Math.abs(this.speed) > 0.25 || Math.abs(input.throttle) > 0.05)) {
+      const dirSign = this.speed >= -0.15 ? 1 : -1;
+      const turnFactor = Math.max(0.3, Math.min(1, Math.abs(this.speed) / 6.0));
+      const yawDelta = this.steerAngle * this.stats.turnSpeed * turnFactor * dirSign * dt;
+      this.heading += yawDelta;
+      this.lateralSpeed += yawDelta * this.speed * 0.52;
+    }
+
+    this.lateralSpeed = THREE.MathUtils.lerp(this.lateralSpeed, 0, Math.min(1, dt * this.stats.grip));
+
+    this.getForwardVector(this.tmpForward);
+    this.getLeftVector(this.tmpLeft);
+
+    const nextX = this.position.x + (this.tmpForward.x * this.speed + this.tmpLeft.x * this.lateralSpeed) * dt;
+    const nextZ = this.position.z + (this.tmpForward.z * this.speed + this.tmpLeft.z * this.lateralSpeed) * dt;
+
+    // Prevent boats from driving far up onto dry island land while allowing gentle beaching/un-beaching
+    const nextSeabed = getIslandTerrainHeight(nextX, nextZ);
+    const curSeabed = getIslandTerrainHeight(this.position.x, this.position.z);
+    if (nextSeabed > WATER_LEVEL + 0.12 && nextSeabed > curSeabed) {
+      // Shallow sandbar stop — bounce softly and let reverse back out!
+      this.speed *= -0.18;
+      this.lateralSpeed *= 0.25;
+    } else {
+      this.position.x = nextX;
+      this.position.z = nextZ;
+    }
+
+    // Collisions against Marina Piers, seawalls & island buildings
+    const col = city.resolveBoatCollision(this.position.x, this.position.z, this.stats.width * 0.54);
+    if (col.collided) {
+      this.position.x = col.x;
+      this.position.z = col.z;
+      const impact = Math.abs(this.speed);
+      if (impact > 5.5) {
+        onCrash(impact);
+        if (this.driverType === 'player') {
+          this.health = Math.max(0, this.health - Math.min(16, impact * 0.3));
+        }
+      }
+      this.speed *= -0.22;
+      this.lateralSpeed *= 0.3;
+    }
+
+    // Live 3D Ocean Wave Buoyancy, Hydroplaning Lift, Bow Pitch & Inward Turn Bank Roll
+    const waveY = city.getOceanWaveHeight(this.position.x, this.position.z);
+    const seabedY = getIslandTerrainHeight(this.position.x, this.position.z);
+    const isBeached = seabedY > waveY - 0.16;
+    if (isBeached) {
+      this.speed *= Math.max(0, 1 - dt * 5.2);
+    }
+
+    const waveNorm = city.getOceanWaveNormal(this.position.x, this.position.z, _vWaveNorm);
+    const fwdWaveSlope = waveNorm.x * this.tmpForward.x + waveNorm.z * this.tmpForward.z;
+    const leftWaveSlope = waveNorm.x * this.tmpLeft.x + waveNorm.z * this.tmpLeft.z;
+
+    const targetY = Math.max(seabedY, waveY - 0.08 + speedNorm * 0.11);
+    this.position.y = THREE.MathUtils.lerp(this.position.y, targetY, Math.min(1, dt * 10));
+
+    // Negative pitch raises bow (+Z); negative roll banks inward toward +X on left turn (steerAngle > 0)
+    const targetPitch = isBeached ? 0 : -speedNorm * 0.11 + fwdWaveSlope * 0.65;
+    const targetRoll = isBeached ? 0 : -this.steerAngle * speedNorm * 0.44 - leftWaveSlope * 0.65;
+    this.pitch = THREE.MathUtils.lerp(this.pitch, targetPitch, Math.min(1, dt * 6.5));
+    this.roll = THREE.MathUtils.lerp(this.roll, targetRoll, Math.min(1, dt * 6.5));
+
+    this.root.position.copy(this.position);
+    this.root.rotation.set(this.pitch, this.heading, this.roll, 'YXZ');
+
+    // Spin twin outboard bronze propellers
+    if (this.rig.propellers) {
+      const propSpin = (2.5 + Math.abs(this.speed) * 1.45 + Math.abs(input.throttle) * 14) * dt;
+      for (const prop of this.rig.propellers) {
+        prop.rotation.z += propSpin;
+      }
+    }
+
+    // Live 3D Marine Helm Steering Wheel & seated driver hands
+    if (this.rig.steeringWheelNode) {
+      const wheelRot = this.steerAngle * 2.8;
+      const baseQuat = this.rig.steeringWheelNode.userData.baseQuat as THREE.Quaternion | undefined;
+      if (baseQuat) {
+        _qWheelSpin.setFromAxisAngle(_spinAxisZ, -wheelRot);
+        this.rig.steeringWheelNode.quaternion.copy(baseQuat).multiply(_qWheelSpin);
+      } else {
+        this.rig.steeringWheelNode.rotation.z = -wheelRot;
+      }
+    }
+    if (this.playerSeatAvatar && this.playerSeatAvatar.root.visible) {
+      this.playerSeatAvatar.applySeatedDrivingPose(this.steerAngle);
+    }
+
+    // Dynamic Foamy Kelvin V-Wake opacity & length scaling
+    if (this.rig.boatWakeMesh) {
+      const mat = this.rig.boatWakeMesh.material as THREE.MeshBasicMaterial;
+      const wakeStrength = isBeached ? 0 : THREE.MathUtils.clamp((Math.abs(this.speed) - 1.2) / 14.0, 0, 1);
+      mat.opacity = wakeStrength * 0.78;
+      this.rig.boatWakeMesh.visible = wakeStrength > 0.02;
+      this.rig.boatWakeMesh.scale.set(0.85 + wakeStrength * 0.35, 0.55 + wakeStrength * 0.65, 1);
+    }
+
+    // Churning stern wake & bow spray splash particles
+    this.lastDriftIntensity = 0;
+    if (!isBeached && Math.abs(this.speed) > 2.2) {
+      this.splashTimer += dt;
+      const interval = Math.max(0.045, 0.16 - speedNorm * 0.1);
+      if (this.splashTimer >= interval) {
+        this.splashTimer = 0;
+        const sternDist = this.stats.length * 0.48;
+        const sideOff = this.stats.width * 0.26;
+        _vScratch.set(
+          this.position.x - this.tmpForward.x * sternDist + this.tmpLeft.x * sideOff,
+          waveY + 0.1,
+          this.position.z - this.tmpForward.z * sternDist + this.tmpLeft.z * sideOff
+        );
+        spawnParticle('splash', _vScratch);
+        _vScratch.set(
+          this.position.x - this.tmpForward.x * sternDist - this.tmpLeft.x * sideOff,
+          waveY + 0.1,
+          this.position.z - this.tmpForward.z * sternDist - this.tmpLeft.z * sideOff
+        );
+        spawnParticle('splash', _vScratch);
+      }
+    }
+
+    // Marine throttle gear & RPM readout
+    const absMph = Math.abs(this.speed) * 2.237;
+    if (this.speed < -0.5) {
+      this.gear = 'R';
+      this.rpm = Math.min(1, 0.28 + (absMph / 25) * 0.65);
+    } else if (absMph < 1.2) {
+      this.gear = 'N';
+      this.rpm = 0.16 + Math.max(0, input.throttle) * 0.25;
+    } else {
+      this.gear = 'F';
+      this.rpm = THREE.MathUtils.clamp(0.24 + speedNorm * 0.74, 0.2, 1.0);
     }
   }
 }
