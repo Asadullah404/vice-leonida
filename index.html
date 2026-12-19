@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="theme-color" content="#0d0a1f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>VICE LEONIDA // Open-World 3D Web Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+</head>
+<body>
+  <div id="game-container"></div>
+
+  <div id="ui-root">
+    <!-- ==================== LOADING & TITLE SPLASH SCREEN ==================== -->
+    <div id="loading-screen">
+      <div class="splash-backdrop"></div>
+      <div class="splash-grid-glow"></div>
+      <div class="splash-content">
+        <div class="splash-badge">OPEN-WORLD 3D WEB EDITION // DESKTOP &amp; MOBILE</div>
+        <h1 class="splash-title">
+          <span class="title-vice">VICE</span>
+          <span class="title-leonida">LEONIDA</span>
+        </h1>
+        <p class="splash-subtitle">
+          3rd-Person &amp; 1st-Person Cockpit POV &bull; Living City Traffic &bull; Hijack Any Vehicle
+        </p>
+
+        <div class="splash-feature-pills">
+          <span class="feature-pill">360&deg; LEONIDA ISLAND</span>
+          <span class="feature-pill">LUCIA &amp; JASON</span>
+          <span class="feature-pill">VCPD CHASES</span>
+          <span class="feature-pill">FULL TOUCH READY</span>
+        </div>
+
+        <div class="loading-box">
+          <div class="loading-meta-row">
+            <div id="loading-status" class="loading-status">
+              Initializing WebGL engine &amp; open-source 3D models...
+            </div>
+            <div id="loading-pct" class="loading-pct">0%</div>
+          </div>
+          <div class="loading-bar-track">
+            <div id="loading-bar-fill" class="loading-bar-fill"></div>
+          </div>
+        </div>
+
+        <button id="start-btn" class="start-btn" disabled>LOADING ASSETS...</button>
+
+        <div class="splash-controls-preview desktop-controls-preview">
+          <span><b>WASD</b> Move / Drive</span>
+          <span><b>V</b> 3rd / 1st POV</span>
+          <span><b>F / E</b> Enter or Hijack</span>
+          <span><b>Shift</b> Sprint / Nitro</span>
+          <span><b>Space</b> Jump / Drift</span>
+          <span><b>1-4</b> Weapons</span>
+          <span><b>M</b> iFruit Contracts</span>
+        </div>
+
+        <div class="splash-controls-preview mobile-controls-preview">
+          <span><b>LEFT THUMB</b> Stick / Steer</span>
+          <span><b>SWIPE SCREEN</b> Look Around</span>
+          <span><b>DRAG FIRE</b> Aim &amp; Shoot</span>
+          <span><b>TAP HIJACK</b> Steal Any Car</span>
+          <span><b>TAP RADAR</b> Zoom Island Map</span>
+        </div>
+
+        <div class="oss-credits">
+          Open-Source Assets: Poly Haven Scanned PBR &amp; Venice Sunset HDR &bull; Three.js Ferrari 458,
+          LittlestTokyo, Flamingo, Soldier, Xbot &bull; Khronos CarConcept &bull; Objaverse Vehicles &bull;
+          SimReady/CC0 City &amp; Island Flora
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== IN-GAME HUD ==================== -->
+    <div id="hud" class="hidden">
+      <!-- Screen Status Vignettes -->
+      <div id="wanted-flash-overlay"></div>
+      <div id="underwater-overlay"></div>
+      <div id="damage-flash-overlay"></div>
+
+      <!-- GTA WASTED / Drowned Overlay -->
+      <div id="wasted-overlay" class="wasted-overlay hidden">
+        <div class="wasted-box">
+          <div class="wasted-title">WASTED</div>
+          <div id="wasted-reason" class="wasted-reason">YOU DROWNED IN LEONIDA WATERS</div>
+          <div class="wasted-sub">TRANSPORTING TO OCEAN VIEW MEDICAL CENTER...</div>
+        </div>
+      </div>
+
+      <!-- Multi-Touch Mobile Controls Overlay (auto-enabled on phones/tablets or via Settings) -->
+      <div id="touch-controls" class="touch-controls hidden">
+        <!-- Full-screen background look pad (sits behind buttons & joystick) -->
+        <div id="touch-look-zone" class="touch-look-zone" aria-label="Swipe to look around"></div>
+
+        <!-- Left Thumb: Virtual Analog Joystick (On-Foot OR Joystick Steering mode) -->
+        <div id="joystick-zone" class="joystick-zone">
+          <div id="joystick-base" class="joystick-base">
+            <div class="joystick-sprint-ring"></div>
+            <div id="joystick-knob" class="joystick-knob"></div>
+          </div>
+        </div>
+
+        <!-- Left Thumb: Slide-Capable Driving Steer Pad (Driving Buttons mode) -->
+        <div id="touch-steer-pad" class="touch-steer-pad hidden">
+          <div id="touch-steer-left" class="touch-steer-btn" aria-label="Steer Left">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </div>
+          <div id="touch-steer-right" class="touch-steer-btn" aria-label="Steer Right">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Right Thumb: On-Foot Action Cluster -->
+        <div id="touch-onfoot-actions" class="touch-right-cluster">
+          <button type="button" id="touch-interact-btn" class="touch-btn touch-btn-interact hidden">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 17h14v-5l-2-5H7l-2 5z" />
+              <circle cx="7.5" cy="17.5" r="1.5" />
+              <circle cx="16.5" cy="17.5" r="1.5" />
+            </svg>
+            <span id="touch-interact-label">ENTER</span>
+          </button>
+
+          <button type="button" id="touch-aim-btn" class="touch-btn touch-btn-aim hidden" aria-label="Toggle Aim">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="7" />
+              <line x1="12" y1="2" x2="12" y2="6" />
+              <line x1="12" y1="18" x2="12" y2="22" />
+              <line x1="2" y1="12" x2="6" y2="12" />
+              <line x1="18" y1="12" x2="22" y2="12" />
+            </svg>
+            <span>ADS</span>
+          </button>
+
+          <button type="button" id="touch-jump-btn" class="touch-btn touch-btn-jump" aria-label="Jump">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="18 15 12 9 6 15" />
+            </svg>
+            <span>JUMP</span>
+          </button>
+
+          <button type="button" id="touch-sprint-btn" class="touch-btn touch-btn-sprint" aria-label="Sprint">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
+            <span>RUN</span>
+          </button>
+
+          <button type="button" id="touch-fire-btn" class="touch-btn touch-btn-fire" aria-label="Fire or Punch">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <circle cx="12" cy="12" r="2.5" fill="currentColor" />
+              <line x1="12" y1="3" x2="12" y2="7" />
+              <line x1="12" y1="17" x2="12" y2="21" />
+              <line x1="3" y1="12" x2="7" y2="12" />
+              <line x1="17" y1="12" x2="21" y2="12" />
+            </svg>
+            <span id="touch-fire-label">PUNCH</span>
+          </button>
+        </div>
+
+        <!-- Right Thumb: Driving Pedals & Vehicle Gadgets Cluster -->
+        <div id="touch-driving-actions" class="touch-driving-cluster hidden">
+          <div class="touch-driving-utility-row">
+            <button type="button" id="touch-lookback-btn" class="touch-mini-btn" aria-label="Rear Camera">
+              <span>REAR</span>
+            </button>
+            <button type="button" id="touch-horn-btn" class="touch-mini-btn" aria-label="Horn or Siren">
+              <span>HORN</span>
+            </button>
+            <button type="button" id="touch-exit-car-btn" class="touch-mini-btn danger" aria-label="Exit Vehicle">
+              <span>EXIT</span>
+            </button>
+          </div>
+
+          <div class="touch-driving-aux-row">
+            <button type="button" id="touch-drift-btn" class="touch-btn touch-btn-drift" aria-label="Drift Handbrake">
+              <span>DRIFT</span>
+            </button>
+            <button type="button" id="touch-nitro-btn" class="touch-btn touch-btn-nitro" aria-label="Nitro Boost">
+              <div id="touch-nitro-fill" class="touch-nitro-fill" style="height: 100%"></div>
+              <span class="touch-nitro-text">NOS</span>
+            </button>
+          </div>
+
+          <div class="touch-pedals-row">
+            <button type="button" id="touch-brake-btn" class="touch-pedal touch-pedal-brake" aria-label="Brake or Reverse">
+              <span class="pedal-ribs"></span>
+              <span class="pedal-label">BRAKE</span>
+            </button>
+            <button type="button" id="touch-gas-btn" class="touch-pedal touch-pedal-gas" aria-label="Accelerate">
+              <span class="pedal-ribs"></span>
+              <span class="pedal-label">GAS</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top-Left Quick Action & Telemetry Bar -->
+      <div id="top-left-hud">
+        <div id="quick-action-bar" class="quick-action-bar">
+          <button type="button" id="pause-open-btn" class="hud-chip clickable icon-chip" title="Menu &amp; Settings (Esc)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <line x1="4" y1="6" x2="20" y2="6" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="18" x2="20" y2="18" />
+            </svg>
+            <span class="chip-key kbd-hint">ESC</span>
+          </button>
+
+          <button type="button" id="phone-open-btn" class="hud-chip clickable phone-chip" title="iFruit Leonida Contracts (M)">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="6" y="2" width="12" height="20" rx="2.5" />
+              <line x1="12" y1="18" x2="12.01" y2="18" />
+            </svg>
+            <span class="chip-text">iFRUIT</span>
+            <span class="chip-key kbd-hint">M</span>
+            <span id="phone-active-dot" class="live-dot hidden"></span>
+          </button>
+
+          <button type="button" id="cam-toggle-btn" class="hud-chip clickable" title="Toggle 3rd-Person / 1st-Person POV (V)">
+            <span class="chip-key kbd-hint">V</span>
+            <span id="cam-mode-label">3RD POV</span>
+          </button>
+
+          <button type="button" id="protag-toggle-btn" class="hud-chip clickable" title="Switch Protagonist (Tab)">
+            <span id="protag-dot" class="protag-dot lucia"></span>
+            <span class="chip-key kbd-hint">TAB</span>
+            <span id="protag-label">LUCIA</span>
+          </button>
+
+          <button type="button" id="tod-toggle-btn" class="hud-chip clickable hide-xs" title="Cycle Sunset / Night / Noon (T)">
+            <span class="chip-key kbd-hint">T</span>
+            <span id="tod-label">SUNSET</span>
+          </button>
+
+          <button type="button" id="mute-toggle-btn" class="hud-chip clickable icon-chip hide-xs" title="Toggle Audio (N)">
+            <svg id="mute-icon-on" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+            <svg id="mute-icon-off" class="hidden" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <line x1="23" y1="9" x2="17" y2="15" />
+              <line x1="17" y1="9" x2="23" y2="15" />
+            </svg>
+          </button>
+
+          <button type="button" id="fullscreen-toggle-btn" class="hud-chip clickable icon-chip" title="Toggle Fullscreen">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 3 21 3 21 9" />
+              <polyline points="9 21 3 21 3 15" />
+              <line x1="21" y1="3" x2="14" y2="10" />
+              <line x1="3" y1="21" x2="10" y2="14" />
+            </svg>
+          </button>
+
+          <span id="fps-badge" class="hud-chip fps-chip hide-sm">60 FPS</span>
+        </div>
+      </div>
+
+      <!-- Top-Center Mission Banner & Toast Notifications -->
+      <div id="top-center-stack">
+        <div id="mission-banner" class="mission-banner hidden">
+          <div class="mission-banner-top">
+            <span id="mission-title">OCEAN DRIVE HEIST</span>
+            <div class="mission-badges">
+              <span id="mission-distance" class="mission-distance">120M</span>
+              <span id="mission-timer" class="mission-timer">01:15</span>
+            </div>
+          </div>
+          <div id="mission-objective" class="mission-objective">
+            Steal the Vice Pink supercar and deliver it to Vice Marina
+          </div>
+        </div>
+        <div id="toast-feed" class="toast-feed"></div>
+      </div>
+
+      <!-- Top-Right Status & Weapon Cluster -->
+      <div id="top-right-hud">
+        <div id="wanted-stars" class="wanted-stars" aria-label="Wanted Level">
+          <span class="star">&#9733;</span>
+          <span class="star">&#9733;</span>
+          <span class="star">&#9733;</span>
+          <span class="star">&#9733;</span>
+          <span class="star">&#9733;</span>
+        </div>
+
+        <div id="evasion-status" class="evasion-status hidden">
+          <span id="evasion-label">VCPD PURSUIT</span>
+          <div class="evasion-track">
+            <div id="evasion-bar-fill" class="evasion-bar-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="cash-row">
+          <span id="cash-delta" class="cash-delta hidden">+$250</span>
+          <div id="cash-display" class="cash-display">$1,250</div>
+        </div>
+
+        <div id="weapon-card" class="weapon-card">
+          <div class="weapon-header">
+            <span id="weapon-name">UNARMED</span>
+            <span id="weapon-ammo">&infin;</span>
+          </div>
+          <div class="weapon-slots">
+            <button type="button" class="wslot active" data-slot="1">
+              <span class="wslot-num kbd-hint">1</span>Fists
+            </button>
+            <button type="button" class="wslot" data-slot="2">
+              <span class="wslot-num kbd-hint">2</span>Pistol
+            </button>
+            <button type="button" class="wslot" data-slot="3">
+              <span class="wslot-num kbd-hint">3</span>SMG
+            </button>
+            <button type="button" class="wslot" data-slot="4">
+              <span class="wslot-num kbd-hint">4</span>Carbine
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Crosshair & 4-Spoke Hitmarker -->
+      <div id="crosshair" class="crosshair hidden">
+        <span class="ch-line ch-top"></span>
+        <span class="ch-line ch-bottom"></span>
+        <span class="ch-line ch-left"></span>
+        <span class="ch-line ch-right"></span>
+        <span class="ch-dot"></span>
+      </div>
+      <div id="hitmarker" class="hitmarker hidden">
+        <span class="hm-tick hm-tl"></span>
+        <span class="hm-tick hm-tr"></span>
+        <span class="hm-tick hm-bl"></span>
+        <span class="hm-tick hm-br"></span>
+      </div>
+
+      <!-- Tappable Interaction / Hijack Prompt -->
+      <button type="button" id="interaction-prompt" class="interaction-prompt hidden">
+        <span id="interaction-key-badge" class="prompt-key">F</span>
+        <span id="interaction-text">ENTER VEHICLE</span>
+      </button>
+
+      <!-- Radar Minimap & Vitals (Bottom-Left on Desktop, Top-Left on Mobile Touch UI) -->
+      <div id="bottom-left-hud">
+        <div id="oxygen-bar-wrap" class="oxygen-bar-wrap hidden">
+          <div class="oxygen-label">OXYGEN // DROWNING!</div>
+          <div class="vital-track oxygen-track">
+            <div id="oxygen-fill" class="vital-fill" style="width: 100%"></div>
+          </div>
+        </div>
+        <div id="minimap-frame" class="minimap-frame" title="Click or Tap to toggle Street / Island Map zoom">
+          <canvas id="minimap-canvas" width="210" height="210"></canvas>
+          <div id="minimap-north" class="minimap-north">N</div>
+          <div id="radar-zoom-label" class="radar-zoom-label">1X</div>
+          <div id="district-label" class="district-label">OCEAN DRIVE</div>
+        </div>
+        <div class="vitals-bars">
+          <div class="vital-track health-track" title="Health">
+            <div id="health-fill" class="vital-fill" style="width: 100%"></div>
+          </div>
+          <div class="vital-row">
+            <div class="vital-track armor-track" title="Armor">
+              <div id="armor-fill" class="vital-fill" style="width: 100%"></div>
+            </div>
+            <div class="vital-track stamina-track" title="Stamina">
+              <div id="stamina-fill" class="vital-fill" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vehicle Digital Speedometer & Tappable Radio -->
+      <div id="vehicle-hud" class="vehicle-hud hidden">
+        <button type="button" id="radio-badge" class="radio-badge" title="Click or Tap to switch Radio Station (R)">
+          <span id="radio-eq" class="radio-eq">
+            <i></i><i></i><i></i>
+          </span>
+          <span class="chip-key kbd-hint">R</span>
+          <span id="radio-station-name">FLASH FM 104.7</span>
+        </button>
+        <div class="speedo-card">
+          <div class="speedo-main">
+            <span id="speed-value" class="speed-value">0</span>
+            <div class="speed-meta">
+              <span class="speed-unit">MPH</span>
+              <span id="gear-value" class="gear-value">N</span>
+            </div>
+          </div>
+          <div class="rpm-bar-track">
+            <div id="rpm-bar-fill" class="rpm-bar-fill"></div>
+          </div>
+          <div class="veh-subrow">
+            <span id="veh-name-label" class="veh-name-label">PEGASSI ROSSA GT</span>
+            <div class="veh-hp-track" title="Vehicle Integrity">
+              <div id="veh-hp-fill" class="veh-hp-fill" style="width: 100%"></div>
+            </div>
+          </div>
+          <div class="veh-subrow nitro-row">
+            <span>NITRO <span class="kbd-hint">[SHIFT]</span></span>
+            <div class="nitro-track">
+              <div id="nitro-fill" class="nitro-fill" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Compact Desktop Controls Bar (Collapsible, auto-hidden on Touch UI) -->
+      <div id="controls-bar" class="controls-bar">
+        <span><b>WASD</b> Move/Drive</span>
+        <span><b>V</b> 3rd/1st POV</span>
+        <span><b>F/E</b> Enter/Hijack</span>
+        <span><b>Space</b> Jump/Drift</span>
+        <span><b>Shift</b> Sprint/Nitro</span>
+        <span><b>H</b> Horn/Siren</span>
+        <span><b>R</b> Radio</span>
+        <span><b>G</b> Quality</span>
+        <span><b>B</b> Bloom</span>
+        <span><b>M</b> iFruit</span>
+        <span><b>Esc</b> Menu</span>
+        <button type="button" id="controls-collapse-btn" class="controls-mini-toggle" title="Hide Keybind Strip">&times;</button>
+      </div>
+      <button type="button" id="controls-expand-btn" class="controls-expand-btn hidden" title="Show Keybind Strip">? KEYS</button>
+    </div>
+
+    <!-- ==================== iFRUIT LEONIDA SMARTPHONE MODAL (M) ==================== -->
+    <div id="mission-modal" class="modal-overlay hidden">
+      <div class="phone-frame">
+        <div class="phone-status-bar">
+          <span class="phone-carrier">VICE 5G</span>
+          <span id="phone-tod-pill" class="phone-tod-pill">SUNSET</span>
+          <span class="phone-battery">100% &#9889;</span>
+        </div>
+        <div class="phone-header">
+          <div>
+            <div class="phone-header-title">iFRUIT // CONTRACTS</div>
+            <div class="phone-header-sub">LEONIDA UNDERGROUND DISPATCH</div>
+          </div>
+          <div class="phone-header-right">
+            <span id="phone-cash-pill" class="phone-cash-pill">$1,250</span>
+            <button type="button" id="close-mission-btn" class="modal-close-btn" aria-label="Close iFruit">&times;</button>
+          </div>
+        </div>
+        <div class="phone-body">
+          <p class="phone-intro">
+            Launch a contract directly from your iFruit, or explore the neon pink beacons across Leonida Island.
+          </p>
+          <div id="mission-list" class="mission-list"></div>
+          <div class="phone-footer-actions">
+            <button type="button" id="ping-customs-btn" class="action-btn cyan-outline">
+              GPS PING: VICE CUSTOMS PAY 'N' SPRAY
+            </button>
+            <button type="button" id="cancel-mission-btn" class="action-btn danger hidden">
+              ABANDON ACTIVE CONTRACT
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PAUSE & COMMAND SETTINGS MODAL (ESC) ==================== -->
+    <div id="pause-modal" class="modal-overlay hidden">
+      <div class="pause-card">
+        <div class="pause-header">
+          <div>
+            <h2 class="pause-title">VICE LEONIDA</h2>
+            <p class="pause-sub">Command Menu, Graphics &amp; Mobile Touch Settings</p>
+          </div>
+          <button type="button" id="close-pause-btn" class="modal-close-btn" aria-label="Resume">&times;</button>
+        </div>
+
+        <div class="pause-primary-row">
+          <button type="button" id="resume-btn" class="action-btn primary">RESUME GAME</button>
+          <button type="button" id="pause-missions-btn" class="action-btn accent">iFRUIT CONTRACTS</button>
+          <button type="button" id="pause-fullscreen-btn" class="action-btn">FULLSCREEN</button>
+        </div>
+
+        <div class="settings-section-title">GAMEPLAY, GRAPHICS &amp; MOBILE SETTINGS</div>
+        <div class="settings-grid">
+          <button type="button" id="pause-cam-btn" class="setting-tile">
+            <span class="setting-k">CAMERA POV</span>
+            <span class="setting-v">3RD PERSON</span>
+          </button>
+          <button type="button" id="pause-protag-btn" class="setting-tile">
+            <span class="setting-k">PROTAGONIST</span>
+            <span class="setting-v">LUCIA</span>
+          </button>
+          <button type="button" id="pause-tod-btn" class="setting-tile">
+            <span class="setting-k">ATMOSPHERE</span>
+            <span class="setting-v">SUNSET</span>
+          </button>
+          <button type="button" id="pause-quality-btn" class="setting-tile">
+            <span class="setting-k">GRAPHICS</span>
+            <span class="setting-v">HIGH</span>
+          </button>
+          <button type="button" id="pause-bloom-btn" class="setting-tile">
+            <span class="setting-k">BLOOM POST-FX</span>
+            <span class="setting-v">OFF</span>
+          </button>
+          <button type="button" id="pause-mute-btn" class="setting-tile">
+            <span class="setting-k">AUDIO</span>
+            <span class="setting-v">ON</span>
+          </button>
+          <button type="button" id="pause-radio-btn" class="setting-tile">
+            <span class="setting-k">CAR RADIO</span>
+            <span class="setting-v">FLASH FM</span>
+          </button>
+          <button type="button" id="pause-touch-mode-btn" class="setting-tile">
+            <span class="setting-k">TOUCH CONTROLS</span>
+            <span class="setting-v">AUTO</span>
+          </button>
+          <button type="button" id="pause-steer-mode-btn" class="setting-tile">
+            <span class="setting-k">PHONE STEERING</span>
+            <span class="setting-v">BUTTONS</span>
+          </button>
+          <div class="setting-tile slider-tile">
+            <div class="slider-header">
+              <span class="setting-k">LOOK SENSITIVITY</span>
+              <span id="sens-value-label" class="setting-v">1.0x</span>
+            </div>
+            <input id="sens-slider" class="sens-slider" type="range" min="0.4" max="2.2" step="0.1" value="1.0" />
+          </div>
+        </div>
+
+        <div class="settings-section-title">CONTROLS REFERENCE</div>
+        <div class="controls-grid">
+          <div><b>WASD / Stick</b><span>Walk / Drive / Auto-Sprint Ring</span></div>
+          <div><b>Mouse / Swipe</b><span>Look / Cockpit Head-Look</span></div>
+          <div><b>V / POV Chip</b><span>3rd-Person &harr; 1st-Person POV</span></div>
+          <div><b>F / Tap Hijack</b><span>Enter / Hijack Any Bot Car</span></div>
+          <div><b>Space / Drift</b><span>Jump / Handbrake Drift</span></div>
+          <div><b>Shift / NOS</b><span>Sprint / Vehicle Nitro Boost</span></div>
+          <div><b>Click / Fire</b><span>Shoot (Drag Fire to Aim on Phone)</span></div>
+          <div><b>1-4 / Tap Slots</b><span>Switch Weapons &amp; ADS Aim</span></div>
+          <div><b>Tap Minimap</b><span>Toggle Street Zoom / Full Island Map</span></div>
+          <div><b>R / Tap Radio</b><span>Switch Synthwave / Latin / 808 Radio</span></div>
+        </div>
+
+        <div class="pause-credits">
+          <b>Open-Source 3D Models:</b> Ferrari 458, Soldier, Xbot, RobotExpressive (Three.js MIT/CC-BY) &bull;
+          CarConcept, CesiumMilkTruck (Khronos CC-BY/CC0) &bull; Venice Sunset HDR &amp; Poly Haven PBR
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

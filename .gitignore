@@ -1,0 +1,9 @@
+node_modules/
+node_modules.zip
+dist/
+dist-ssr/
+*.local
+.env
+.env.*
+.DS_Store
+Thumbs.db
